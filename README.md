@@ -1,8 +1,8 @@
-# Verifiable SQL Agent：可核验的数据问答 Agent
+# QueryWitness：有据可查的问数 Agent
 
 业务人员用自然语言问数，Agent 自己探索数据库、写 SQL、执行验证，再用多次采样的执行结果投票给出答案。每个答案都附带 SQL、执行结果和置信度，置信度不够时自动转人工复核，不把“看起来对”的错误答案直接交给用户。
 
-**[在线演示](https://lazy0622.github.io/verifiable-sql-agent/)** · [实验细节与复现](docs/experiments.md) · [公开结果摘要](docs/results/README.md)
+**[在线演示](https://lazy0622.github.io/querywitness/)** · [实验细节与复现](docs/experiments.md) · [公开结果摘要](docs/results/README.md)
 
 ![问数演示台](docs/screenshot.png)
 
@@ -70,7 +70,7 @@ Python、OpenAI 兼容工具调用接口、vLLM（本地部署 Qwen3.6-35B-A3B A
 
 ## 演示与在线模式
 
-静态页面默认打开实测回放。在线地址：https://lazy0622.github.io/verifiable-sql-agent/
+静态页面默认打开实测回放。在线地址：https://lazy0622.github.io/querywitness/
 
 ![问数演示台截图](docs/screenshot.png)
 
@@ -110,14 +110,14 @@ python scripts/check_public.py
 ```json
 {
   "mcpServers": {
-    "verifiable-sql-agent": {
-      "command": "/absolute/path/to/verifiable-sql-agent/.venv/bin/python",
+    "querywitness": {
+      "command": "/absolute/path/to/querywitness/.venv/bin/python",
       "args": ["-m", "vsa.mcp_server"]
     }
   }
 }
 ```
 
-Windows 的对应路径是 `C:\\path\\to\\verifiable-sql-agent\\.venv\\Scripts\\python.exe`（在 JSON 字符串内使用双反斜杠）。默认回放 `docs/data/cases.json`，可通过资源 `vsa://databases` 查看支持的数据库。`ask_data(question, database)` 接受录制案例的原始英文问题。设置服务器配置项 `env.VSA_VLLM_BASE_URL` 即切换在线，并按上文设置认证与本地快照。
+Windows 的对应路径是 `C:\\path\\to\\querywitness\\.venv\\Scripts\\python.exe`（在 JSON 字符串内使用双反斜杠）。默认回放 `docs/data/cases.json`，可通过资源 `vsa://databases` 查看支持的数据库。`ask_data(question, database)` 接受录制案例的原始英文问题。设置服务器配置项 `env.VSA_VLLM_BASE_URL` 即切换在线，并按上文设置认证与本地快照。
 
 `ask_data` 返回决策、列名、至多前 20 行、SQL、支持票数与有效样本数、路由理由和轨迹 ID。需要复核时，文本以 `[待人工复核]` 开头，并给出候选执行结果。找不到数据库或五次在线采样全部超时时，工具返回 `isError`。

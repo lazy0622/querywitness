@@ -57,7 +57,7 @@ def live_case(question, database):
 
 def create_server(*, docs: Path = DOCS, online: bool | None = None):
     use_online = bool(os.environ.get("VSA_VLLM_BASE_URL")) if online is None else online
-    server = MCPServer("verifiable-sql-agent")
+    server = MCPServer("querywitness")
 
     @server.resource("vsa://databases", name="databases", mime_type="application/json")
     def databases() -> str:

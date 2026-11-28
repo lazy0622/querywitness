@@ -1,1 +1,1 @@
-"""Verifiable SQL Agent for BIRD Mini-Dev SQLite."""
+"""QueryWitness: verifiable Text-to-SQL agent evaluated on BIRD Mini-Dev SQLite."""
