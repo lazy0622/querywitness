@@ -1,0 +1,1441 @@
+{
+  "dataset": "BIRD Mini-Dev 500",
+  "model": "qwen3.6-35b-a3b",
+  "recorded_on": "2026-11-28",
+  "benchmark_databases": [
+    "california_schools",
+    "card_games",
+    "codebase_community",
+    "debit_card_specializing",
+    "european_football_2",
+    "financial",
+    "formula_1",
+    "student_club",
+    "superhero",
+    "thrombosis_prediction",
+    "toxicology"
+  ],
+  "cases": [
+    {
+      "id": 72,
+      "trace_id": "run-c-72",
+      "label": "投票纠正单次错误",
+      "question": "I'm brewing and looking for cards that combine two keyword abilities. How many cards in the collection have both Flying and Cycling? Note that each printing counts as its own card, and a card only counts if it has both keywords.",
+      "evidence": "Flying and Cycling are keyword abilities in Magic: The Gathering.",
+      "db_id": "card_games",
+      "difficulty": "challenging",
+      "sql": "SELECT COUNT(*) FROM cards WHERE keywords LIKE '%Flying%' AND (keywords = 'Cycling' OR keywords LIKE 'Cycling,%' OR keywords LIKE '%,Cycling,%' OR keywords LIKE '%,Cycling')",
+      "correct": true,
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "SELECT COUNT(*) FROM cards WHERE keywords LIKE '%Flying%' AND (keywords = 'Cycling' OR keywords LIKE 'Cycling,%' OR keywords LIKE '%,Cycling,%' OR keywords LIKE '%,Cycling')",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 47165,
+          "completion_tokens": 1113,
+          "elapsed_s": 23.164120247995015,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT COUNT(*) FROM cards WHERE (keywords LIKE '%,Flying,%' OR keywords LIKE 'Flying,%' OR keywords LIKE '%,Flying' OR keywords = 'Flying') AND (keywords LIKE '%,Cycling,%' OR keywords LIKE 'Cycling,%' OR keywords LIKE '%,Cycling' OR keywords = 'Cycling')",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 46234,
+          "completion_tokens": 1296,
+          "elapsed_s": 25.549304537998978,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "SELECT COUNT(*) FROM cards WHERE keywords LIKE '%Flying%' AND keywords LIKE '%Cycling%'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 39068,
+          "completion_tokens": 926,
+          "elapsed_s": 19.32386121401214,
+          "group_id": 2,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT COUNT(*) FROM cards WHERE keywords LIKE '%Flying%' AND (keywords = 'Cycling' OR keywords LIKE 'Cycling,%' OR keywords LIKE '%,Cycling,%' OR keywords LIKE '%,Cycling')",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 45825,
+          "completion_tokens": 1024,
+          "elapsed_s": 21.53991536301328,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "SELECT COUNT(*) FROM cards WHERE (',' || keywords || ',' LIKE '%,Flying,%' OR keywords = 'Flying') AND (',' || keywords || ',' LIKE '%,Cycling,%' OR keywords = 'Cycling')",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 45788,
+          "completion_tokens": 940,
+          "elapsed_s": 19.69723267899826,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        }
+      ],
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 1,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"cards\"}",
+          "result": "{\"table\": \"cards\", \"columns\": [{\"name\": \"id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"artist\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"asciiName\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"availability\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"borderColor\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"cardKingdomFoilId\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"cardKingdomId\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"colorIdentity\", \"type\": \"TEXT\", \"primary_key_po…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"cards\", \"column\": \"keywords\", \"keyword\": \"Flying\"}",
+          "result": "{\"remaining_steps\": 6}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"cards\", \"column\": \"keywords\", \"keyword\": \"Cycling\"}",
+          "result": "{\"remaining_steps\": 5}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 4,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT COUNT(*) FROM cards WHERE keywords LIKE '%Flying%' AND keywords LIKE '%Cycling%'\"}",
+          "result": "{\"columns\": [\"COUNT(*)\"], \"row_count\": 1, \"remaining_steps\": 4}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 5,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT id, name, keywords FROM cards WHERE keywords LIKE '%cycling%' LIMIT 10\"}",
+          "result": "{\"columns\": [\"id\", \"name\", \"keywords\"], \"row_count\": 10, \"remaining_steps\": 3}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 6,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT id, name, keywords FROM cards WHERE keywords LIKE '%Flying%' AND keywords LIKE '%Cycling%' LIMIT 20\"}",
+          "result": "{\"columns\": [\"id\", \"name\", \"keywords\"], \"row_count\": 20, \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 7,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT COUNT(*) FROM cards WHERE keywords LIKE '%Flying%' AND (keywords = 'Cycling' OR keywords LIKE 'Cycling,%' OR keywords LIKE '%,Cycling,%' OR keywords LIKE '%,Cycling')\"}",
+          "result": "{\"columns\": [\"COUNT(*)\"], \"row_count\": 1, \"remaining_steps\": 1, \"step_instruction\": \"Use your final step to call submit_sql with your best query.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 8,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"SELECT COUNT(*) FROM cards WHERE keywords LIKE '%Flying%' AND (keywords = 'Cycling' OR keywords LIKE 'Cycling,%' OR keywords LIKE '%,Cycling,%' OR keywords LIKE '%,Cycling')\"}",
+          "result": "{\"columns\": [\"COUNT(*)\"], \"row_count\": 1, \"remaining_steps\": 0}",
+          "guard_hit": false,
+          "forced_submit": true
+        }
+      ],
+      "guard_hits": 0,
+      "prompt_tokens": 224080,
+      "completion_tokens": 5299,
+      "elapsed_s": 25.552231674984796,
+      "columns": [
+        "COUNT(*)"
+      ],
+      "rows": [
+        [
+          32
+        ]
+      ],
+      "row_count": 1,
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "support": 4,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "COUNT(*)"
+          ],
+          "rows": [
+            [
+              32
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "id": 2,
+          "samples": [
+            3
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "COUNT(*)"
+          ],
+          "rows": [
+            [
+              45
+            ]
+          ],
+          "row_count": 1
+        }
+      ],
+      "consistency": {
+        "support": 4,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "answer",
+      "reasons": [
+        "4/5 次采样得出同一执行结果，达到 0.80 阈值"
+      ]
+    },
+    {
+      "id": 10,
+      "trace_id": "run-c-10",
+      "label": "全票一致且正确",
+      "question": "I'm profiling the High Tech High charter network in San Diego. For charter number 756, what is the average number of SAT test takers per school across all of its schools with a San Diego mailing city? Count every school regardless of operational status, and treat a school with no SAT record as having zero test takers. Round the average to two decimals.",
+      "evidence": "Charter number 756 is the state-issued charter number.",
+      "db_id": "california_schools",
+      "difficulty": "challenging",
+      "sql": "SELECT ROUND(AVG(COALESCE(st.NumTstTakr, 0)), 2) as avg_test_takers FROM schools s LEFT JOIN satscores st ON s.CDSCode = st.cds WHERE s.CharterNum IN ('756', '0756') AND s.MailCity = 'San Diego'",
+      "correct": true,
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "SELECT ROUND(AVG(COALESCE(st.NumTstTakr, 0)), 2) as avg_test_takers FROM schools s LEFT JOIN satscores st ON s.CDSCode = st.cds WHERE s.CharterNum IN ('756', '0756') AND s.MailCity = 'San Diego'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 31306,
+          "completion_tokens": 762,
+          "elapsed_s": 15.555668902990874,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT ROUND(AVG(COALESCE(s.NumTstTakr, 0)), 2) AS avg_sat_takers\nFROM schools sch\nLEFT JOIN satscores s ON sch.CDSCode = s.cds\nWHERE sch.CharterNum = '0756'\nAND sch.MailCity = 'San Diego'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 35903,
+          "completion_tokens": 717,
+          "elapsed_s": 15.111920311988797,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "SELECT ROUND(AVG(COALESCE(st.NumTstTakr, 0)), 2) as avg_sat_takers\nFROM schools s\nLEFT JOIN satscores st ON s.CDSCode = st.cds\nWHERE s.CharterNum = '0756' AND s.MailCity = 'San Diego'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 31467,
+          "completion_tokens": 944,
+          "elapsed_s": 18.063811922998866,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT ROUND(AVG(COALESCE(sa.NumTstTakr, 0)), 2) as average_sat_takers FROM schools s LEFT JOIN satscores sa ON s.CDSCode = sa.cds WHERE s.CharterNum = '0756' AND s.MailCity = 'San Diego'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 36416,
+          "completion_tokens": 849,
+          "elapsed_s": 17.242062161996728,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "SELECT ROUND(AVG(COALESCE(sat.NumTstTakr, 0)), 2) as avg_test_takers FROM schools s LEFT JOIN satscores sat ON s.CDSCode = sat.cds WHERE s.CharterNum LIKE '%756%' AND s.MailCity = 'San Diego'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 31860,
+          "completion_tokens": 773,
+          "elapsed_s": 16.25729154702276,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        }
+      ],
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 1,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"schools\"}",
+          "result": "{\"table\": \"schools\", \"columns\": [{\"name\": \"CDSCode\", \"type\": \"TEXT\", \"primary_key_position\": 1}, {\"name\": \"NCESDist\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"NCESSchool\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"StatusType\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"County\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"District\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"School\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"Street\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"satscores\"}",
+          "result": "{\"table\": \"satscores\", \"columns\": [{\"name\": \"cds\", \"type\": \"TEXT\", \"primary_key_position\": 1}, {\"name\": \"rtype\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"sname\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"dname\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"cname\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"enroll12\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"NumTstTakr\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"AvgScrRead\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": …",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT s.CDSCode, s.School, s.MailCity, s.CharterNum FROM schools s WHERE s.CharterNum = '756' AND s.MailCity = 'San Diego'\"}",
+          "result": "{\"columns\": [\"CDSCode\", \"School\", \"MailCity\", \"CharterNum\"], \"row_count\": 0, \"remaining_steps\": 5}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 4,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"schools\", \"column\": \"CharterNum\", \"keyword\": \"756\"}",
+          "result": "{\"remaining_steps\": 4}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 5,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT s.CDSCode, s.School, s.MailCity, s.CharterNum FROM schools s WHERE s.CharterNum IN ('756', '0756', '1756') AND s.MailCity = 'San Diego'\"}",
+          "result": "{\"columns\": [\"CDSCode\", \"School\", \"MailCity\", \"CharterNum\"], \"row_count\": 6, \"remaining_steps\": 3}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 6,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT AVG(COALESCE(st.NumTstTakr, 0)) as avg_test_takers FROM schools s LEFT JOIN satscores st ON s.CDSCode = st.cds WHERE s.CharterNum IN ('756', '0756') AND s.MailCity = 'San Diego'\"}",
+          "result": "{\"columns\": [\"avg_test_takers\"], \"row_count\": 1, \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 7,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"SELECT ROUND(AVG(COALESCE(st.NumTstTakr, 0)), 2) as avg_test_takers FROM schools s LEFT JOIN satscores st ON s.CDSCode = st.cds WHERE s.CharterNum IN ('756', '0756') AND s.MailCity = 'San Diego'\"}",
+          "result": "{\"columns\": [\"avg_test_takers\"], \"row_count\": 1, \"remaining_steps\": 1, \"step_instruction\": \"Use your final step to call submit_sql with your best query.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        }
+      ],
+      "guard_hits": 0,
+      "prompt_tokens": 166952,
+      "completion_tokens": 4045,
+      "elapsed_s": 18.06689960998483,
+      "columns": [
+        "avg_test_takers"
+      ],
+      "rows": [
+        [
+          41.33
+        ]
+      ],
+      "row_count": 1,
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "support": 5,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "avg_test_takers"
+          ],
+          "rows": [
+            [
+              41.33
+            ]
+          ],
+          "row_count": 1
+        }
+      ],
+      "consistency": {
+        "support": 5,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "answer",
+      "reasons": [
+        "5/5 次采样得出同一执行结果，达到 0.80 阈值"
+      ]
+    },
+    {
+      "id": 51,
+      "trace_id": "run-c-51",
+      "label": "低一致转人工复核",
+      "question": "What percentage of all card printings have a Simplified Chinese translation? Round to two decimals.",
+      "evidence": "",
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "sql": "SELECT ROUND(77251.0 * 100.0 / 481905, 2) as percentage",
+      "correct": false,
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "WITH total_printings AS (\n    SELECT COUNT(*) as count FROM cards, json_each('[\"' || REPLACE(printings, ',', '\",\"') || '\"]')\n),\nchinese_printings AS (\n    SELECT COUNT(*) as count \n    FROM cards, json_each('[\"' || REPLACE(cards.printings, ',', '\",\"') || '\"]') as pe\n    WHERE EXISTS (\n        SELECT 1 FROM set_translations st \n        WHERE st.setCode = pe.value \n        AND st.language = 'Chinese Simplified'\n    )\n)\nSELECT ROUND(100.0 * chinese_printings.count / total_printings.count, 2) as percentage\nFROM total_printings, chinese_printings",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 47250,
+          "completion_tokens": 1068,
+          "elapsed_s": 23.404927903000498,
+          "group_id": 1,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT ROUND(77251.0 * 100.0 / 481905, 2) as percentage",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 41056,
+          "completion_tokens": 1033,
+          "elapsed_s": 31.360853784979554,
+          "group_id": 2,
+          "support": 2,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "SELECT ROUND(\n    100.0 * (\n        SELECT SUM(LENGTH(c.printings) - LENGTH(REPLACE(c.printings, ',', '')) + 1)\n        FROM cards c\n        WHERE c.uuid IN (\n            SELECT DISTINCT uuid \n            FROM foreign_data \n            WHERE language = 'Chinese Simplified'\n        )\n        AND c.printings IS NOT NULL AND c.printings != ''\n    ) / (\n        SELECT SUM(LENGTH(printings) - LENGTH(REPLACE(printings, ',', '')) + 1)\n        FROM cards\n        WHERE printings IS NOT NULL AND printings != ''\n    ), 2\n) as percentage",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 1,
+          "forced_submit": true,
+          "prompt_tokens": 47734,
+          "completion_tokens": 1204,
+          "elapsed_s": 24.84100924001541,
+          "group_id": 2,
+          "support": 2,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT SUM(LENGTH(printings) - LENGTH(REPLACE(printings, ',', '')) + 1) as total_printings FROM cards WHERE printings IS NOT NULL AND printings != ''",
+          "valid": false,
+          "step_limit": true,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 51218,
+          "completion_tokens": 1027,
+          "elapsed_s": 21.99601540301228,
+          "group_id": null,
+          "support": 0,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "SELECT ROUND(100.0 * (SELECT COUNT(DISTINCT c.uuid) FROM cards c JOIN foreign_data fd ON c.uuid = fd.uuid WHERE fd.language = 'Chinese Simplified') / (SELECT COUNT(*) FROM cards), 2) AS percentage",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 47310,
+          "completion_tokens": 1090,
+          "elapsed_s": 23.50186724300147,
+          "group_id": 3,
+          "support": 1,
+          "empty": false
+        }
+      ],
+      "timeline": [
+        {
+          "sample": 2,
+          "step": 1,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"cards\"}",
+          "result": "{\"table\": \"cards\", \"columns\": [{\"name\": \"id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"artist\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"asciiName\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"availability\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"borderColor\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"cardKingdomFoilId\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"cardKingdomId\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"colorIdentity\", \"type\": \"TEXT\", \"primary_key_po…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 2,
+          "step": 2,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"foreign_data\"}",
+          "result": "{\"table\": \"foreign_data\", \"columns\": [{\"name\": \"id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"flavorText\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"language\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"multiverseid\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"name\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"text\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"type\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"uuid\", \"type\": \"TEXT\", \"primary_key_position\": 0}], \"foreign_ke…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 2,
+          "step": 3,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"foreign_data\", \"column\": \"language\", \"keyword\": \"Chinese\"}",
+          "result": "{\"remaining_steps\": 5}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 2,
+          "step": 4,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"-- First, let's see how many total printings there are\\nSELECT COUNT(*) as total_printings\\nFROM cards, \\n     json_each('[\\\"' || REPLACE(printings, ',', '\\\",\\\"') || '\\\"]')\"}",
+          "result": "{\"columns\": [\"total_printings\"], \"row_count\": 1, \"remaining_steps\": 4}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 2,
+          "step": 5,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"-- Count printings for cards that have Chinese Simplified translations\\nSELECT COUNT(*) as cn_printings\\nFROM cards c, \\n     json_each('[\\\"' || REPLACE(c.printings, ',', '\\\",\\\"') || '\\\"]') p\\nWHERE EXISTS (\\n    SELECT 1 FROM foreign_data fd \\n    WHERE fd.uuid = c.uuid AND fd.language = 'Chinese Simplified'\\n)\"}",
+          "result": "{\"columns\": [\"cn_printings\"], \"row_count\": 1, \"remaining_steps\": 3}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 2,
+          "step": 6,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"-- Calculate percentage of printings with Chinese Simplified translation\\nSELECT ROUND(\\n    (CAST(SUM(CASE WHEN EXISTS (\\n        SELECT 1 FROM foreign_data fd \\n        WHERE fd.uuid = c.uuid AND fd.language = 'Chinese Simplified'\\n    ) THEN 1 ELSE 0 END) AS REAL) * 100.0 / COUNT(*)), 2\\n) as percentage\\nFROM cards c, \\n     json_each('[\\\"' || REPLACE(c.printings, ',', '\\\",\\\"') || '\\\"]')\"}",
+          "result": "{\"error\": \"SQLite query timed out\", \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 2,
+          "step": 7,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"SELECT ROUND(77251.0 * 100.0 / 481905, 2) as percentage\"}",
+          "result": "{\"columns\": [\"percentage\"], \"row_count\": 1, \"remaining_steps\": 1, \"step_instruction\": \"Use your final step to call submit_sql with your best query.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        }
+      ],
+      "guard_hits": 1,
+      "prompt_tokens": 234568,
+      "completion_tokens": 5422,
+      "elapsed_s": 31.36228084898903,
+      "columns": [
+        "percentage"
+      ],
+      "rows": [
+        [
+          16.03
+        ]
+      ],
+      "row_count": 1,
+      "selected_sample": 2,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "percentage"
+          ],
+          "rows": [
+            [
+              45.53
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "id": 2,
+          "samples": [
+            2,
+            3
+          ],
+          "support": 2,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "percentage"
+          ],
+          "rows": [
+            [
+              16.03
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "id": 3,
+          "samples": [
+            5
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "percentage"
+          ],
+          "rows": [
+            [
+              35.38
+            ]
+          ],
+          "row_count": 1
+        }
+      ],
+      "consistency": {
+        "support": 2,
+        "valid": 4,
+        "total": 5
+      },
+      "decision": "needs_review",
+      "reasons": [
+        "5 次采样中，胜出组有 2 次结果一致",
+        "采样过程中记录了 1 次 JOIN 扇出提醒"
+      ]
+    },
+    {
+      "id": 53,
+      "trace_id": "run-c-53",
+      "label": "JOIN 扇出守卫（防重复计数）",
+      "question": "Among all Story Spotlight card printings, what percentage have a French translation? Round to two decimals.",
+      "evidence": "",
+      "db_id": "card_games",
+      "difficulty": "challenging",
+      "sql": "SELECT ROUND(100.0 * (SELECT COUNT(DISTINCT c2.uuid) FROM cards c2 INNER JOIN foreign_data fd ON c2.uuid = fd.uuid WHERE c2.isStorySpotlight = 1 AND fd.language = 'French') / (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1), 2) as percentage",
+      "correct": true,
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "SELECT ROUND(100.0 * (SELECT COUNT(DISTINCT c2.uuid) FROM cards c2 INNER JOIN foreign_data fd ON c2.uuid = fd.uuid WHERE c2.isStorySpotlight = 1 AND fd.language = 'French') / (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1), 2) as percentage",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 1,
+          "forced_submit": false,
+          "prompt_tokens": 40232,
+          "completion_tokens": 772,
+          "elapsed_s": 15.438179432996549,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT ROUND(\n  (SELECT COUNT(DISTINCT c.uuid) FROM cards c JOIN foreign_data f ON c.uuid = f.uuid WHERE c.isStorySpotlight = 1 AND f.language = 'French') * 100.0 / \n  (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1), 2\n) as percentage",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 39667,
+          "completion_tokens": 652,
+          "elapsed_s": 14.282789982011309,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "SELECT ROUND(CAST(SUM(CASE WHEN f.uuid IS NOT NULL THEN 1 ELSE 0 END) AS REAL) * 100.0 / COUNT(*), 2) as percentage FROM cards c LEFT JOIN foreign_data f ON c.uuid = f.uuid AND f.language = 'French' WHERE c.isStorySpotlight = 1",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 26414,
+          "completion_tokens": 525,
+          "elapsed_s": 11.975299943005666,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT ROUND(SUM(CASE WHEN fd.uuid IS NOT NULL THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) as percentage FROM cards c LEFT JOIN foreign_data fd ON c.uuid = fd.uuid AND fd.language = 'French' WHERE c.isStorySpotlight = 1",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 39969,
+          "completion_tokens": 742,
+          "elapsed_s": 15.171160997997504,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "SELECT ROUND(100.0 * (SELECT COUNT(DISTINCT c.uuid) FROM cards c JOIN foreign_data fd ON c.uuid = fd.uuid WHERE c.isStorySpotlight = 1 AND fd.language = 'French') / (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1), 2) as percentage",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 33077,
+          "completion_tokens": 595,
+          "elapsed_s": 13.063573683000868,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        }
+      ],
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 1,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"cards\"}",
+          "result": "{\"table\": \"cards\", \"columns\": [{\"name\": \"id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"artist\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"asciiName\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"availability\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"borderColor\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"cardKingdomFoilId\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"cardKingdomId\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"colorIdentity\", \"type\": \"TEXT\", \"primary_key_po…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"foreign_data\"}",
+          "result": "{\"table\": \"foreign_data\", \"columns\": [{\"name\": \"id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"flavorText\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"language\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"multiverseid\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"name\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"text\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"type\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"uuid\", \"type\": \"TEXT\", \"primary_key_position\": 0}], \"foreign_ke…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT COUNT(*) as total_story_spotlight FROM cards WHERE isStorySpotlight = 1\"}",
+          "result": "{\"columns\": [\"total_story_spotlight\"], \"row_count\": 1, \"remaining_steps\": 5}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 4,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT COUNT(DISTINCT c.uuid) as story_spotlight_with_french FROM cards c INNER JOIN foreign_data fd ON c.uuid = fd.uuid WHERE c.isStorySpotlight = 1 AND fd.language = 'French'\"}",
+          "result": "{\"columns\": [\"story_spotlight_with_french\"], \"row_count\": 1, \"remaining_steps\": 4}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 5,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT ROUND(100.0 * COUNT(DISTINCT CASE WHEN fd.uuid IS NOT NULL THEN c.uuid END) / COUNT(c.uuid), 2) as percentage FROM cards c LEFT JOIN foreign_data fd ON c.uuid = fd.uuid AND fd.language = 'French' WHERE c.isStorySpotlight = 1\"}",
+          "result": "{\"columns\": [\"percentage\"], \"row_count\": 1, \"guard_warning\": {\"code\": \"FANOUT_SUM_COUNT\", \"expression\": \"COUNT(c.uuid)\", \"parent\": \"cards\", \"child\": \"foreign_data\", \"reason\": \"fd can repeat rows from c before aggregation.\", \"next_action\": \"If the measure is meant to be counted once per parent, aggregate the many side by its foreign key before joining. Preserve the question's filters and requested counting grain.\"}, \"remaining_steps\": 3}",
+          "guard_hit": true,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 6,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT ROUND(100.0 * (SELECT COUNT(DISTINCT c2.uuid) FROM cards c2 INNER JOIN foreign_data fd ON c2.uuid = fd.uuid WHERE c2.isStorySpotlight = 1 AND fd.language = 'French') / (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1), 2) as percentage\"}",
+          "result": "{\"columns\": [\"percentage\"], \"row_count\": 1, \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 7,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"SELECT ROUND(100.0 * (SELECT COUNT(DISTINCT c2.uuid) FROM cards c2 INNER JOIN foreign_data fd ON c2.uuid = fd.uuid WHERE c2.isStorySpotlight = 1 AND fd.language = 'French') / (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1), 2) as percentage\"}",
+          "result": "{\"columns\": [\"percentage\"], \"row_count\": 1, \"remaining_steps\": 1, \"step_instruction\": \"Use your final step to call submit_sql with your best query.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        }
+      ],
+      "guard_hits": 1,
+      "prompt_tokens": 179359,
+      "completion_tokens": 3286,
+      "elapsed_s": 15.438590779987862,
+      "columns": [
+        "percentage"
+      ],
+      "rows": [
+        [
+          83.65
+        ]
+      ],
+      "row_count": 1,
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "support": 5,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "percentage"
+          ],
+          "rows": [
+            [
+              83.65
+            ]
+          ],
+          "row_count": 1
+        }
+      ],
+      "consistency": {
+        "support": 5,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "needs_review",
+      "reasons": [
+        "选中样本触发 JOIN 扇出守卫"
+      ]
+    },
+    {
+      "id": 59,
+      "trace_id": "run-c-59",
+      "label": "反例：全票一致仍错误",
+      "question": "Among the sets in the block \"Ice Age\", how many of them have an Italian translation?",
+      "evidence": "",
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "sql": "SELECT COUNT(DISTINCT st.setCode) FROM set_translations st JOIN sets s ON st.setCode = s.code WHERE s.block = 'Ice Age' AND st.language = 'Italian'",
+      "correct": false,
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "SELECT COUNT(DISTINCT st.setCode) FROM set_translations st JOIN sets s ON st.setCode = s.code WHERE s.block = 'Ice Age' AND st.language = 'Italian'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 17037,
+          "completion_tokens": 419,
+          "elapsed_s": 8.726898079999955,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT COUNT(DISTINCT st.setCode) \nFROM set_translations st \nWHERE st.language = 'Italian' \nAND st.setCode IN (SELECT code FROM sets WHERE block = 'Ice Age')",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 20353,
+          "completion_tokens": 529,
+          "elapsed_s": 10.090924924006686,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "SELECT COUNT(DISTINCT st.setCode) FROM set_translations st WHERE st.setCode IN (SELECT code FROM sets WHERE block = 'Ice Age') AND st.language = 'Italian'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 17181,
+          "completion_tokens": 455,
+          "elapsed_s": 9.258529846003512,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT COUNT(*) \nFROM sets s\nINNER JOIN set_translations st ON s.code = st.setCode\nWHERE s.block = 'Ice Age' AND st.language = 'Italian'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 20276,
+          "completion_tokens": 562,
+          "elapsed_s": 10.437440807989333,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "SELECT COUNT(DISTINCT st.setCode) FROM set_translations st WHERE st.setCode IN (SELECT code FROM sets WHERE block = 'Ice Age') AND st.language = 'Italian'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 17086,
+          "completion_tokens": 440,
+          "elapsed_s": 8.999338819994591,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        }
+      ],
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 1,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"sets\"}",
+          "result": "{\"table\": \"sets\", \"columns\": [{\"name\": \"id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"baseSetSize\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"block\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"booster\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"code\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"isFoilOnly\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"isForeignOnly\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"isNonFoilOnly\", \"type\": \"INTEGER\", \"primary_key_position\"…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"set_translations\"}",
+          "result": "{\"table\": \"set_translations\", \"columns\": [{\"name\": \"id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"language\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"setCode\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"translation\", \"type\": \"TEXT\", \"primary_key_position\": 0}], \"foreign_keys\": [{\"id\": 0, \"position\": 0, \"column\": \"setCode\", \"table\": \"sets\", \"target_column\": \"code\"}], \"remaining_steps\": 6}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT code, name, block FROM sets WHERE block = 'Ice Age'\"}",
+          "result": "{\"columns\": [\"code\", \"name\", \"block\"], \"row_count\": 5, \"remaining_steps\": 5}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 4,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT st.setCode, st.language, s.name FROM set_translations st JOIN sets s ON st.setCode = s.code WHERE s.block = 'Ice Age' AND st.language = 'Italian'\"}",
+          "result": "{\"columns\": [\"setCode\", \"language\", \"name\"], \"row_count\": 2, \"remaining_steps\": 4}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 5,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT COUNT(DISTINCT st.setCode) FROM set_translations st JOIN sets s ON st.setCode = s.code WHERE s.block = 'Ice Age' AND st.language = 'Italian'\"}",
+          "result": "{\"columns\": [\"COUNT(DISTINCT st.setCode)\"], \"row_count\": 1, \"remaining_steps\": 3}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 6,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"SELECT COUNT(DISTINCT st.setCode) FROM set_translations st JOIN sets s ON st.setCode = s.code WHERE s.block = 'Ice Age' AND st.language = 'Italian'\"}",
+          "result": "{\"columns\": [\"COUNT(DISTINCT st.setCode)\"], \"row_count\": 1, \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        }
+      ],
+      "guard_hits": 0,
+      "prompt_tokens": 91933,
+      "completion_tokens": 2405,
+      "elapsed_s": 10.441951336018974,
+      "columns": [
+        "COUNT(DISTINCT st.setCode)"
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ],
+      "row_count": 1,
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "support": 5,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "COUNT(DISTINCT st.setCode)"
+          ],
+          "rows": [
+            [
+              2
+            ]
+          ],
+          "row_count": 1
+        }
+      ],
+      "consistency": {
+        "support": 5,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "answer",
+      "reasons": [
+        "5/5 次采样得出同一执行结果，达到 0.80 阈值"
+      ]
+    },
+    {
+      "id": 36,
+      "trace_id": "run-c-36",
+      "label": "步数上限后的修复",
+      "question": "I'm putting together a profile of Alameda County high schools, focusing on economic disadvantage among schools that serve up through 12th grade. Among those schools, can you tell me which one has the highest free meal rate? For each school you identify, give me one line with: the school name, its free meal rate to 4 decimal places, whether it is a charter school (Yes/No/Unknown), the grades it serves, and its SAT performance level (Below Average, Average, Above Average, or No SAT Data). Please use the school's grade span of enrollment from the school directory (the GSserved field of the schools table) both to decide whether it serves up through 12th grade and for the grades-it-serves column-do not use the free-meal program record's Low Grade/High Grade for either. If several schools tie for the highest free meal rate, list every one of them.",
+      "evidence": "Free meal rate = Free Meal Count (K-12) / Enrollment (K-12). SAT performance level is based on the SAT total (Reading + Math + Writing): Below Average if below 1200, Average if 1200 to 1500, Above Average if above 1500, and 'No SAT Data' if no SAT scores are available.",
+      "db_id": "california_schools",
+      "difficulty": "challenging",
+      "sql": "WITH alameda_12 AS (\n    SELECT \n        s.CDSCode,\n        s.School,\n        s.GSserved,\n        s.Charter,\n        f.`Enrollment (K-12)`,\n        f.`Free Meal Count (K-12)`,\n        CASE \n            WHEN f.`Enrollment (K-12)` IS NOT NULL AND f.`Enrollment (K-12)` > 0 \n            THEN CAST(f.`Free Meal Count (K-12)` AS REAL) / f.`Enrollment (K-12)`\n            ELSE NULL\n        END AS free_meal_rate,\n        ss.AvgScrRead,\n        ss.AvgScrMath,\n        ss.AvgScrWrite,\n        ss.NumTstTakr\n    FROM schools s\n    JOIN frpm f ON s.CDSCode = f.CDSCode\n    LEFT JOIN satscores ss ON s.CDSCode = ss.cds\n    WHERE s.County = 'Alameda'\n      AND s.GSserved LIKE '%12'\n),\nmax_rate AS (\n    SELECT MAX(free_meal_rate) AS max_rate\n    FROM alameda_12\n    WHERE free_meal_rate IS NOT NULL\n)\nSELECT \n    a.School,\n    ROUND(a.free_meal_rate, 4) AS free_meal_rate,\n    CASE \n        WHEN a.Charter = 1 THEN 'Yes'\n        WHEN a.Charter = 0 THEN 'No'\n        ELSE 'Unknown'\n    END AS CharterSchool,\n    a.GSserved AS GradesServed,\n    CASE\n        WHEN a.NumTstTakr IS NULL OR a.NumTstTakr = 0 THEN 'No SAT Data'\n        WHEN (a.AvgScrRead + a.AvgScrMath + a.AvgScrWrite) < 1200 THEN 'Below Average'\n        WHEN (a.AvgScrRead + a.AvgScrMath + a.AvgScrWrite) BETWEEN 1200 AND 1500 THEN 'Average'\n        WHEN (a.AvgScrRead + a.AvgScrMath + a.AvgScrWrite) > 1500 THEN 'Above Average'\n    END AS SATPerformanceLevel\nFROM alameda_12 a\nCROSS JOIN max_rate m\nWHERE a.free_meal_rate = m.max_rate\nORDER BY a.School;",
+      "correct": true,
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "WITH alameda_12 AS (\n    SELECT \n        s.CDSCode,\n        s.School,\n        s.GSserved,\n        s.Charter,\n        f.`Enrollment (K-12)`,\n        f.`Free Meal Count (K-12)`,\n        CASE \n            WHEN f.`Enrollment (K-12)` IS NOT NULL AND f.`Enrollment (K-12)` > 0 \n            THEN CAST(f.`Free Meal Count (K-12)` AS REAL) / f.`Enrollment (K-12)`\n            ELSE NULL\n        END AS free_meal_rate,\n        ss.AvgScrRead,\n        ss.AvgScrMath,\n        ss.AvgScrWrite,\n        ss.NumTstTakr\n    FROM schools s\n    JOIN frpm f ON s.CDSCode = f.CDSCode\n    LEFT JOIN satscores ss ON s.CDSCode = ss.cds\n    WHERE s.County = 'Alameda'\n      AND s.GSserved LIKE '%12'\n),\nmax_rate AS (\n    SELECT MAX(free_meal_rate) AS max_rate\n    FROM alameda_12\n    WHERE free_meal_rate IS NOT NULL\n)\nSELECT \n    a.School,\n    ROUND(a.free_meal_rate, 4) AS free_meal_rate,\n    CASE \n        WHEN a.Charter = 1 THEN 'Yes'\n        WHEN a.Charter = 0 THEN 'No'\n        ELSE 'Unknown'\n    END AS CharterSchool,\n    a.GSserved AS GradesServed,\n    CASE\n        WHEN a.NumTstTakr IS NULL OR a.NumTstTakr = 0 THEN 'No SAT Data'\n        WHEN (a.AvgScrRead + a.AvgScrMath + a.AvgScrWrite) < 1200 THEN 'Below Average'\n        WHEN (a.AvgScrRead + a.AvgScrMath + a.AvgScrWrite) BETWEEN 1200 AND 1500 THEN 'Average'\n        WHEN (a.AvgScrRead + a.AvgScrMath + a.AvgScrWrite) > 1500 THEN 'Above Average'\n    END AS SATPerformanceLevel\nFROM alameda_12 a\nCROSS JOIN max_rate m\nWHERE a.free_meal_rate = m.max_rate\nORDER BY a.School;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 40885,
+          "completion_tokens": 1084,
+          "elapsed_s": 24.391405578993727,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT s.School, \n       ROUND(CAST(f.[Free Meal Count (K-12)] AS REAL) / f.[Enrollment (K-12)], 4) as free_meal_rate,\n       CASE WHEN s.Charter = 1 THEN 'Yes' WHEN s.Charter = 0 THEN 'No' ELSE 'Unknown' END as is_charter,\n       s.GSserved as grades_served,\n       CASE \n           WHEN ss.AvgScrRead IS NULL OR ss.AvgScrMath IS NULL OR ss.AvgScrWrite IS NULL THEN 'No SAT Data'\n           WHEN (ss.AvgScrRead + ss.AvgScrMath + ss.AvgScrWrite) < 1200 THEN 'Below Average'\n           WHEN (ss.AvgScrRead + ss.AvgScrMath + ss.AvgScrWrite) BETWEEN 1200 AND 1500 THEN 'Average'\n           ELSE 'Above Average'\n       END as sat_performance_level\nFROM schools s\nJOIN frpm f ON s.CDSCode = f.CDSCode\nLEFT JOIN satscores ss ON s.CDSCode = ss.cds\nWHERE s.County = 'Alameda' \n  AND (s.GSserved LIKE '%12' OR s.GSserved = 'K-12')\nORDER BY CAST(f.[Free Meal Count (K-12)] AS REAL) / f.[Enrollment (K-12)] DESC\nLIMIT 1;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 48404,
+          "completion_tokens": 1069,
+          "elapsed_s": 24.48234191100346,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "WITH alameda_high_schools AS (\n    SELECT \n        s.CDSCode,\n        s.School,\n        s.GSserved,\n        s.Charter,\n        f.[Free Meal Count (K-12)],\n        f.[Enrollment (K-12)],\n        f.[Charter School (Y/N)]\n    FROM schools s\n    JOIN frpm f ON s.CDSCode = f.CDSCode\n    WHERE s.County = 'Alameda'\n      AND s.GSserved LIKE '%12'\n),\nwith_free_rate AS (\n    SELECT \n        ahs.School AS school_name,\n        ROUND(CAST(ahs.[Free Meal Count (K-12)] AS REAL) / CAST(ahs.[Enrollment (K-12)] AS REAL), 4) AS free_meal_rate,\n        CASE \n            WHEN ahs.[Charter School (Y/N)] = 1 THEN 'Yes'\n            WHEN ahs.[Charter School (Y/N)] = 0 THEN 'No'\n            ELSE 'Unknown'\n        END AS charter_status,\n        ahs.GSserved AS grades_served,\n        ss.AvgScrRead + ss.AvgScrMath + ss.AvgScrWrite AS sat_total,\n        ss.cds IS NOT NULL AS has_sat_data\n    FROM alameda_high_schools ahs\n    LEFT JOIN satscores ss ON ahs.CDSCode = ss.cds\n),\nmax_rate AS (\n    SELECT MAX(free_meal_rate) AS max_rate\n    FROM with_free_rate\n)\nSELECT \n    wfr.school_name,\n    wfr.free_meal_rate,\n    wfr.charter_status,\n    wfr.grades_served,\n    CASE \n        WHEN wfr.has_sat_data = 0 THEN 'No SAT Data'\n        WHEN wfr.sat_total < 1200 THEN 'Below Average'\n        WHEN wfr.sat_total BETWEEN 1200 AND 1500 THEN 'Average'\n        WHEN wfr.sat_total > 1500 THEN 'Above Average'\n    END AS sat_performance_level\nFROM with_free_rate wfr\nJOIN max_rate mr ON wfr.free_meal_rate = mr.max_rate\nORDER BY wfr.free_meal_rate DESC;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 40797,
+          "completion_tokens": 1101,
+          "elapsed_s": 24.73258015399915,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT s.School, \n       ROUND(CAST(f.[Free Meal Count (K-12)] AS REAL) / f.[Enrollment (K-12)], 4) as FreeMealRate,\n       CASE WHEN s.Charter = 1 THEN 'Yes' WHEN s.Charter = 0 THEN 'No' ELSE 'Unknown' END as CharterSchool,\n       s.GSserved as GradesServed,\n       CASE \n           WHEN ss.cds IS NULL THEN 'No SAT Data'\n           WHEN (ss.AvgScrRead + ss.AvgScrMath + ss.AvgScrWrite) < 1200 THEN 'Below Average'\n           WHEN (ss.AvgScrRead + ss.AvgScrMath + ss.AvgScrWrite) BETWEEN 1200 AND 1500 THEN 'Average'\n           WHEN (ss.AvgScrRead + ss.AvgScrMath + ss.AvgScrWrite) > 1500 THEN 'Above Average'\n       END as SATPerformance\nFROM schools s\nJOIN frpm f ON s.CDSCode = f.CDSCode\nLEFT JOIN satscores ss ON s.CDSCode = ss.cds\nWHERE s.County = 'Alameda'\nAND (s.GSserved LIKE '%-12' OR s.GSserved = '12')\nORDER BY FreeMealRate DESC\nLIMIT 1;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 49119,
+          "completion_tokens": 1318,
+          "elapsed_s": 27.29642045899527,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "SELECT \n    s.School AS school_name,\n    ROUND(CAST(f.[Free Meal Count (K-12)] AS REAL) / f.[Enrollment (K-12)], 4) AS free_meal_rate,\n    CASE WHEN s.Charter = 1 THEN 'Yes' WHEN s.Charter = 0 THEN 'No' ELSE 'Unknown' END AS is_charter,\n    s.GSserved AS grades_served,\n    CASE \n        WHEN ss.AvgScrRead IS NULL OR ss.AvgScrMath IS NULL OR ss.AvgScrWrite IS NULL THEN 'No SAT Data'\n        WHEN (ss.AvgScrRead + ss.AvgScrMath + ss.AvgScrWrite) < 1200 THEN 'Below Average'\n        WHEN (ss.AvgScrRead + ss.AvgScrMath + ss.AvgScrWrite) BETWEEN 1200 AND 1500 THEN 'Average'\n        WHEN (ss.AvgScrRead + ss.AvgScrMath + ss.AvgScrWrite) > 1500 THEN 'Above Average'\n    END AS sat_performance\nFROM schools s\nJOIN frpm f ON s.CDSCode = f.CDSCode\nLEFT JOIN satscores ss ON s.CDSCode = ss.cds\nWHERE s.County = 'Alameda'\n    AND (s.GSserved LIKE '%-12' OR s.GSserved = '12')\nORDER BY free_meal_rate DESC\nLIMIT 20",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 41852,
+          "completion_tokens": 1380,
+          "elapsed_s": 27.81246133201057,
+          "group_id": 2,
+          "support": 1,
+          "empty": false
+        }
+      ],
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 1,
+          "tool": "list_tables",
+          "arguments": "{}",
+          "result": "{\"tables\": [\"frpm\", \"satscores\", \"schools\"], \"remaining_steps\": 7}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"schools\"}",
+          "result": "{\"table\": \"schools\", \"columns\": [{\"name\": \"CDSCode\", \"type\": \"TEXT\", \"primary_key_position\": 1}, {\"name\": \"NCESDist\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"NCESSchool\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"StatusType\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"County\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"District\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"School\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"Street\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"frpm\"}",
+          "result": "{\"table\": \"frpm\", \"columns\": [{\"name\": \"CDSCode\", \"type\": \"TEXT\", \"primary_key_position\": 1}, {\"name\": \"Academic Year\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"County Code\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"District Code\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"School Code\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"County Name\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"District Name\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"School Name\", \"type\": \"TEXT\", \"primary_…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 4,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"satscores\"}",
+          "result": "{\"table\": \"satscores\", \"columns\": [{\"name\": \"cds\", \"type\": \"TEXT\", \"primary_key_position\": 1}, {\"name\": \"rtype\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"sname\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"dname\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"cname\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"enroll12\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"NumTstTakr\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"AvgScrRead\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": …",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 5,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT DISTINCT GSserved FROM schools WHERE County = 'Alameda' ORDER BY GSserved\"}",
+          "result": "{\"columns\": [\"GSserved\"], \"row_count\": 42, \"remaining_steps\": 3}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 6,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT DISTINCT GSserved FROM schools WHERE County = 'Alameda' AND (GSserved LIKE '%12' OR GSserved = 'K-12') ORDER BY GSserved\"}",
+          "result": "{\"columns\": [\"GSserved\"], \"row_count\": 10, \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 7,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT DISTINCT Charter FROM schools WHERE County = 'Alameda'\"}",
+          "result": "{\"columns\": [\"Charter\"], \"row_count\": 3, \"remaining_steps\": 1, \"step_instruction\": \"Use your final step to call submit_sql with your best query.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 8,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"WITH alameda_12 AS (\\n    SELECT \\n        s.CDSCode,\\n        s.School,\\n        s.GSserved,\\n        s.Charter,\\n        f.`Enrollment (K-12)`,\\n        f.`Free Meal Count (K-12)`,\\n        CASE \\n            WHEN f.`Enrollment (K-12)` IS NOT NULL AND f.`Enrollment (K-12)` > 0 \\n            THEN CAST(f.`Free Meal Count (K-12)` AS REAL) / f.`Enrollment (K-12)`\\n            ELSE NULL\\n        END AS free_meal_rate,\\n        ss.AvgScrRead,\\n        ss.AvgScrMath,\\n   …",
+          "result": "{\"columns\": [\"School\", \"free_meal_rate\", \"CharterSchool\", \"GradesServed\", \"SATPerformanceLevel\"], \"row_count\": 1, \"remaining_steps\": 0}",
+          "guard_hit": false,
+          "forced_submit": true
+        }
+      ],
+      "guard_hits": 0,
+      "prompt_tokens": 221057,
+      "completion_tokens": 5952,
+      "elapsed_s": 27.81685684900731,
+      "columns": [
+        "School",
+        "free_meal_rate",
+        "CharterSchool",
+        "GradesServed",
+        "SATPerformanceLevel"
+      ],
+      "rows": [
+        [
+          "California School for the Blind",
+          0.9833,
+          "No",
+          "K-12",
+          "No SAT Data"
+        ]
+      ],
+      "row_count": 1,
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "support": 4,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "School",
+            "free_meal_rate",
+            "CharterSchool",
+            "GradesServed",
+            "SATPerformanceLevel"
+          ],
+          "rows": [
+            [
+              "California School for the Blind",
+              0.9833,
+              "No",
+              "K-12",
+              "No SAT Data"
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "id": 2,
+          "samples": [
+            5
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "school_name",
+            "free_meal_rate",
+            "is_charter",
+            "grades_served",
+            "sat_performance"
+          ],
+          "rows": [
+            [
+              "California School for the Blind",
+              0.9833,
+              "No",
+              "K-12",
+              "No SAT Data"
+            ],
+            [
+              "California School for the Deaf-Fremont",
+              0.9829,
+              "No",
+              "K-12",
+              "No SAT Data"
+            ],
+            [
+              "Civicorps Corpsmember Academy",
+              0.9,
+              "Yes",
+              "12",
+              "No SAT Data"
+            ],
+            [
+              "Oakland International High",
+              0.8895,
+              "No",
+              "9-12",
+              "Below Average"
+            ],
+            [
+              "Coliseum College Prep Academy",
+              0.8803,
+              "No",
+              "6-12",
+              "Below Average"
+            ],
+            [
+              "Alternative Learning Academy at Conley-Caraballo High",
+              0.875,
+              "No",
+              "9-12",
+              "No SAT Data"
+            ],
+            [
+              "Bay Area Technology",
+              0.874,
+              "Yes",
+              "6-12",
+              "Average"
+            ],
+            [
+              "LPS Oakland R & D Campus",
+              0.863,
+              "Yes",
+              "9-12",
+              "No SAT Data"
+            ],
+            [
+              "Aspire Lionel Wilson College Preparatory Academy",
+              0.8534,
+              "Yes",
+              "6-12",
+              "Average"
+            ],
+            [
+              "Castlemont High",
+              0.8337,
+              "No",
+              "9-12",
+              "Below Average"
+            ],
+            [
+              "McClymonds High",
+              0.8217,
+              "No",
+              "9-12",
+              "Below Average"
+            ],
+            [
+              "Oakland High",
+              0.796,
+              "No",
+              "9-12",
+              "Average"
+            ],
+            [
+              "ARISE High",
+              0.7946,
+              "Yes",
+              "9-12",
+              "Below Average"
+            ],
+            [
+              "LIFE Academy",
+              0.7838,
+              "No",
+              "6-12",
+              "Below Average"
+            ],
+            [
+              "Alternatives in Action",
+              0.764,
+              "Yes",
+              "9-12",
+              "Below Average"
+            ],
+            [
+              "Ralph J. Bunche High",
+              0.7615,
+              "No",
+              "11-12",
+              "No SAT Data"
+            ],
+            [
+              "Dewey Academy",
+              0.75,
+              "No",
+              "10-12",
+              "No SAT Data"
+            ],
+            [
+              "Aspire Golden State College Preparatory Academy",
+              0.742,
+              "Yes",
+              "6-12",
+              "Below Average"
+            ],
+            [
+              "Berkeley Technology Academy",
+              0.7412,
+              "No",
+              "10-12",
+              "No SAT Data"
+            ],
+            [
+              "Lighthouse Community Charter High",
+              0.7405,
+              "Yes",
+              "9-12",
+              "Average"
+            ]
+          ],
+          "row_count": 20
+        }
+      ],
+      "consistency": {
+        "support": 4,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "answer",
+      "reasons": [
+        "4/5 次采样得出同一执行结果，达到 0.80 阈值"
+      ]
+    }
+  ],
+  "metrics": {
+    "count": 500,
+    "baseline_ex": 27.4,
+    "old_greedy_ex": 38.4,
+    "greedy_ex": 45.8,
+    "vote_ex": 51.2,
+    "auc": 0.6777,
+    "threshold": 0.8,
+    "review_rate": 41.0,
+    "retained_ex": 62.71,
+    "sample_savings": 27.0,
+    "token_savings": 26.08,
+    "matching_winners": 500,
+    "sources": [
+      "docs/results/README.md"
+    ]
+  }
+}
