@@ -28,6 +28,15 @@ def load_bundle(docs=DOCS):
     return json.loads((docs / "data" / "cases.json").read_text(encoding="utf-8"))
 
 
+def load_business_bundle(docs=DOCS):
+    try:
+        raw = (docs / "data" / "business_cases.json").read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raw = ""
+    bundle = json.loads(raw) if raw.strip() else None
+    return bundle or {"cases": []}
+
+
 def find_case(bundle, question, db_id):
     return next((case for case in bundle["cases"]
                  if case["db_id"] == db_id and case["question"] == question.strip()), None)
@@ -135,6 +144,10 @@ def preview_fields(preview):
 
 
 def outcome_events(case):
+    if "selected_sample" not in case:
+        yield "decision", {key: case[key] for key in ("decision", "reasons")}
+        yield "done", case
+        return
     yield "vote", {key: case[key] for key in ("selected_sample", "groups", "consistency")}
     yield "decision", {key: case[key] for key in ("decision", "reasons")}
     yield "done", {key: value for key, value in case.items()
@@ -142,9 +155,11 @@ def outcome_events(case):
 
 
 def replay_events(case):
+    if "metric_context" in case:
+        yield "metric_context", case["metric_context"]
     # The run records order within each trace and sample indices, without shared time stamps.
-    for step in case["timeline"]:
+    for step in case.get("timeline", []):
         yield "step", step
-    for sample in case["samples"]:
+    for sample in case.get("samples", []):
         yield "sample_done", sample
     yield from outcome_events(case)

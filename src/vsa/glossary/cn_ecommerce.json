@@ -1,0 +1,193 @@
+{
+  "db_id": "cn_ecommerce",
+  "version": "2026.11",
+  "source": "合成电商示例口径",
+  "coverage": {
+    "start": "2026-07-01",
+    "end": "2026-10-31"
+  },
+  "global_rules": [
+    {
+      "definition": "默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。",
+      "unless": [
+        "测试账号",
+        "压测"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "gmv",
+      "name": "支付 GMV",
+      "category": "运营口径",
+      "aliases": [
+        "支付GMV",
+        "GMV",
+        "商品交易总额"
+      ],
+      "definition": "按订单支付时间统计实付总额，含运费，不扣退款。有效支付订单的 paid_at 非空，状态为 paid、shipped 或 completed。",
+      "sql_hint": "按 orders.paid_at 归期，每单只累计一次 paid_amount，避免 JOIN 退款或明细后重复求和。金额为整数分，展示时除以 100.0 转为元。",
+      "tables": [
+        "orders",
+        "users"
+      ],
+      "time_basis": "orders.paid_at（北京时间）"
+    },
+    {
+      "id": "net_sales",
+      "name": "净销售额",
+      "category": "财务口径",
+      "aliases": [
+        "净销售额",
+        "净营收",
+        "净收入",
+        "净销额"
+      ],
+      "definition": "按本期支付的实付金额减去运费，再减本期已批准退款金额。支付按支付时间、退款按退款时间分别归期，退款归到原订单渠道。",
+      "sql_hint": "分别按 orders.paid_at 汇总 paid_amount - shipping_fee、按 refunds.refunded_at 汇总 approved 的 refund_amount，再用 UNION ALL 合并有贡献的渠道，保留只有退款的渠道；两边均应用账号规则。金额为整数分，展示时转为元。无支付且无退款时不补零行。",
+      "tables": [
+        "orders",
+        "refunds",
+        "users"
+      ],
+      "time_basis": "orders.paid_at 和 refunds.refunded_at 各自归期（北京时间）"
+    },
+    {
+      "id": "paid_orders",
+      "name": "支付订单数",
+      "category": "通用",
+      "aliases": [
+        "支付订单数",
+        "成交订单数",
+        "已支付订单量"
+      ],
+      "definition": "按支付时间统计完成支付的订单数，退款不取消支付计数。",
+      "sql_hint": "orders.paid_at 非空，状态为 paid、shipped 或 completed；若涉及明细或退款，按 order_id 去重。",
+      "tables": [
+        "orders",
+        "users"
+      ],
+      "time_basis": "orders.paid_at（北京时间）"
+    },
+    {
+      "id": "approved_refunds",
+      "name": "成功退款额",
+      "category": "财务口径",
+      "aliases": [
+        "成功退款额",
+        "已批准退款额",
+        "已批准退款金额",
+        "退款金额",
+        "退款额"
+      ],
+      "definition": "统计期内 refund_status 为 approved 的退款金额之和，同一订单的多笔已批准部分退款各记一次。",
+      "sql_hint": "在退款粒度按 refunded_at 归期，按 order_id 关联原订单获取渠道和用户；避免关联明细造成重复。金额为整数分，展示时转为元。",
+      "tables": [
+        "refunds",
+        "orders",
+        "users"
+      ],
+      "time_basis": "refunds.refunded_at（北京时间）"
+    },
+    {
+      "id": "average_order_value",
+      "name": "客单价",
+      "category": "运营口径",
+      "aliases": [
+        "客单价",
+        "平均实付",
+        "平均订单金额"
+      ],
+      "definition": "同一支付期的支付 GMV 除以支付订单数，含运费，不扣退款。",
+      "sql_hint": "在订单粒度聚合，使用 SUM(paid_amount) / 100.0 / NULLIF(COUNT(*), 0) 得到元；无支付订单时不补零。",
+      "tables": [
+        "orders",
+        "users"
+      ],
+      "time_basis": "orders.paid_at（北京时间）"
+    },
+    {
+      "id": "new_customer_repeat_rate",
+      "name": "新客 30 天复购率",
+      "category": "运营口径",
+      "aliases": [
+        "新客30天复购率",
+        "新客三十天复购率",
+        "30天复购率",
+        "三十天复购率"
+      ],
+      "definition": "新客是库中首笔有效支付发生在统计期的用户，按首单渠道分组。在首单之后 30 天内有至少一笔新的有效支付（不限渠道）即为复购，只统计具有完整观察窗的首单用户。",
+      "sql_hint": "先按用户在全账期用 paid_at、order_id 排出首笔支付，再过滤首单归期及完整 30 天窗（账期截至 2026-10-31 日末）；后续订单按 (paid_at, order_id) 排在首单后，支付时间不晚于首单加 30 天。用 EXISTS 按用户计数，分子除以分母。",
+      "tables": [
+        "orders",
+        "users"
+      ],
+      "time_basis": "首单支付时间及之后 30 天（北京时间）"
+    },
+    {
+      "id": "active_products",
+      "name": "在售商品数",
+      "category": "通用",
+      "aliases": [
+        "在售商品数",
+        "在售商品量",
+        "上架商品数"
+      ],
+      "definition": "当前快照中 is_active = 1 的商品数。",
+      "sql_hint": "直接在 products 上使用 COUNT(*)，无需关联订单。",
+      "tables": [
+        "products"
+      ],
+      "time_basis": "数据快照，无历史在售状态"
+    },
+    {
+      "id": "units_sold",
+      "name": "商品销量",
+      "category": "运营口径",
+      "aliases": [
+        "商品销量",
+        "支付件数",
+        "销量"
+      ],
+      "definition": "统计期支付订单的商品件数之和，不扣已退款件数。",
+      "sql_hint": "按 orders.paid_at 归期，在 order_items 粒度累计 quantity，避免关联退款后重复求和。",
+      "tables": [
+        "order_items",
+        "orders",
+        "products",
+        "users"
+      ],
+      "time_basis": "orders.paid_at（北京时间）"
+    }
+  ],
+  "ambiguous_terms": {
+    "销售额": [
+      "gmv",
+      "net_sales"
+    ],
+    "营收": [
+      "gmv",
+      "net_sales"
+    ],
+    "业绩": [
+      "gmv",
+      "net_sales"
+    ]
+  },
+  "disambiguators": {
+    "gmv": [
+      "GMV",
+      "运营",
+      "含运费",
+      "不扣退款",
+      "不扣退"
+    ],
+    "net_sales": [
+      "财务",
+      "净",
+      "扣退款",
+      "扣退",
+      "不含运费"
+    ]
+  }
+}

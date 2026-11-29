@@ -15,6 +15,9 @@ demo = ["fastapi>=0.115", "uvicorn>=0.30", "mcp>=2.3,<3"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"vsa.glossary" = ["*.json"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

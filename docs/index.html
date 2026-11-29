@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="vsa-api" content="">
-  <title>QueryWitness · 有据可查的问数台</title>
+  <title>QueryWitness · 有据可查的问数 Agent</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="icon" href="data:,">
   <script type="module" src="./app.js"></script>
@@ -18,13 +18,13 @@
           <path d="M9 24v-5m6 5V12m6 12V9m6 15V15" stroke="#d4f2df" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
         <div>
-          <h1>可验证问数台</h1>
-          <p class="subtitle">SQL 执行校验 · 5 次采样投票 · 低置信转人工</p>
+          <h1>QueryWitness · 有据可查的问数 Agent</h1>
+          <p id="subtitle" class="subtitle">先对齐业务口径再查库 · 歧义或超出数据范围先确认 · 多次采样不一致转人工</p>
           <div id="metadata" class="metadata"></div>
         </div>
       </div>
       <div id="modes" class="modes" aria-label="演示模式">
-        <button id="replay-mode" type="button" aria-pressed="true">离线回放 · 实测录制</button>
+        <button id="replay-mode" type="button" aria-pressed="true">离线回放</button>
         <button id="online-mode" type="button" aria-pressed="false" hidden>在线</button>
       </div>
     </div>
@@ -43,12 +43,17 @@
       <form id="ask-form">
         <label>数据库<select id="database" required></select></label>
         <label>问题<input type="text" id="question-input" autocomplete="off" required></label>
-        <button class="primary" type="submit" id="ask">运行 5 次采样</button>
+        <button class="primary" type="submit" id="ask">提交问题</button>
       </form>
     </section>
     <div class="workspace">
       <aside class="panel cases" aria-labelledby="cases-heading">
-        <h2 id="cases-heading">典型案例（点选看机制）</h2>
+        <h2 id="cases-heading">案例回放</h2>
+        <div class="modes sections" role="group" aria-label="案例分栏">
+          <button id="business-section" type="button" aria-pressed="true">中文业务场景（7 例）</button>
+          <button id="bird-section" type="button" aria-pressed="false">BIRD 500 · 英文基准实测</button>
+        </div>
+        <p id="pending-recording" class="metadata" hidden>业务案例尚未录制，可先切换到「BIRD 500」查看回放。</p>
         <nav id="case-list" aria-label="选择录制案例"></nav>
       </aside>
       <section id="answer" class="panel answer" aria-labelledby="answer-heading" hidden>
@@ -56,8 +61,9 @@
           <h2 id="answer-heading">问数结果与放行判定</h2>
           <span id="case-meta" class="metadata mono"></span>
         </div>
-        <p id="question" class="question" lang="en"></p>
-        <details id="evidence"><summary>数据口径</summary><p lang="en"></p></details>
+        <p id="question" class="question"></p>
+        <details id="evidence"><summary>题目补充说明（Evidence）</summary><p></p></details>
+        <section id="metric-context" class="metric-context" aria-label="业务口径" aria-live="polite" hidden></section>
         <div id="decision-box" class="decision-box">
           <div class="decision-line">
             <strong id="decision"></strong><span id="support" class="mono"></span>
@@ -65,13 +71,16 @@
           </div>
           <ul id="reasons"></ul>
         </div>
-        <p id="row-label" class="metadata"></p>
-        <div class="table-wrap"><table id="results" aria-label="SQLite 执行结果"></table></div>
-        <div class="sql-heading">
-          <h3>最终 SQL</h3><button type="button" id="copy-sql">复制 SQL</button>
+        <p id="conflict-note" class="metadata" hidden>问题在生成 SQL 和采样前暂停。请确认采用哪项业务口径。</p>
+        <div id="result-content">
+          <p id="row-label" class="metadata"></p>
+          <div class="table-wrap"><table id="results" aria-label="SQLite 执行结果"></table></div>
+          <div class="sql-heading">
+            <h3>最终 SQL</h3><button type="button" id="copy-sql">复制 SQL</button>
+          </div>
+          <pre class="sql"><code id="sql"></code></pre>
+          <p id="usage" class="usage metadata mono"></p>
         </div>
-        <pre class="sql"><code id="sql"></code></pre>
-        <p id="usage" class="usage metadata mono"></p>
       </section>
       <aside id="audit" class="panel audit" aria-labelledby="samples-heading" hidden>
         <h2 id="samples-heading">5 次采样投票</h2>

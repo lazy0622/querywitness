@@ -70,7 +70,7 @@ Python、OpenAI 兼容工具调用接口、vLLM（本地部署 Qwen3.6-35B-A3B A
 
 ## 演示与在线模式
 
-静态页面默认打开实测回放。在线地址：https://lazy0622.github.io/querywitness/
+静态页面默认打开「业务场景 · 中文电商」，也可切换到「BIRD 500 · 基准实测」。在线地址：https://lazy0622.github.io/querywitness/
 
 ![问数演示台截图](docs/screenshot.png)
 
@@ -83,7 +83,7 @@ python -m http.server -d docs --bind 127.0.0.1
 python -m uvicorn vsa.demo.app:app --host 127.0.0.1 --port 8081
 ```
 
-FastAPI 通过 `GET /api/cases` 提供案例和本地数据库列表。`POST /api/ask` 接收 `{"question": "...", "db_id": "..."}`，返回 `step`、`sample_done`、`vote`、`decision` 和 `done` SSE 事件。回放按录制工具顺序发送选中样本的轨迹，再按样本编号发送五个结果。
+FastAPI 通过 `GET /api/cases` 提供案例和本地数据库列表。`POST /api/ask` 接收 `{"question": "...", "db_id": "..."}`，返回 `step`、`sample_done`、`vote`、`decision` 和 `done` SSE 事件。中文电商库先发送 `metric_context` 事件。回放按录制工具顺序发送选中样本的轨迹，再按样本编号发送五个结果。
 
 为 FastAPI 进程设置 `VSA_VLLM_BASE_URL`（vLLM 的 OpenAI 兼容地址，以 `/v1` 结尾）后，可切换到在线提问。远程地址需要设置 `VLLM_API_KEY`，无需认证的远程端点可用 `EMPTY`。SQLite 快照默认读取 `data/`，可通过 `VSA_DATA_DIR` 指定其他本地快照。在线查询使用输入的问题和 Run C 的五样本设置。回放展示 BIRD 执行正确性，在线展示执行一致性。两种模式均将达到步数上限、执行失败、空结果或守卫命中的选中样本送审，其余结果需至少四票才能直接返回。在线查询的 SQL 结果最多读取 10,000 行、8 MiB，超限样本以“结果过大”退出投票。
 
@@ -103,6 +103,26 @@ python scripts/check_public.py
 
 检查器会扫描待发布文件，并在内存中比对环境变量及本地 `.env` 文件中发现的密钥。若密钥放在其他环境配置文件中，设置 `VSA_SECRET_FILE` 指向该文件。
 
+## 业务口径
+
+运营看支付 GMV 时按支付时间归期，含运费、不扣退款。财务看净销售额时按支付时间统计扣除运费的实付，再按退款时间扣除当期批准的退款。两者都可能叫“销售额”。合成数据演示，不报准确率。
+
+[中文电商口径文件](src/vsa/glossary/cn_ecommerce.json) 随包发布，包含版本、来源、全局规则、指标定义和 SQL 约束。每项指标还定义别名、涉及的表和时间口径。脚本生成的合成数据覆盖 2026 年 7–10 月，金额以整数分入库。
+
+系统先对问题做 Unicode NFKC 规范化、去空白并统一小写，再优先匹配较长的别名。“净销售额”直接命中财务口径，“销售额”会结合“运营”或“财务”等词消歧；已命中别名里的字（如“净销售额”的“净”）不替另一个“销售额”选口径。仍有多个候选时，系统在生成 SQL 前暂停并请用户确认。问题里写明的年月或季度超出口径文件声明的数据覆盖期时，系统同样在生成前暂停，避免把“数据未同步”报成“业绩为零”。未命中时沿用五次采样和一致性阈值。订单和退款默认剔除内部测试账号，显式提到“测试账号”或“压测”时跳过该规则。
+
+有限的指标集适合用词典匹配，能追溯具体命中词和消歧结果。采样前直接注入口径，五次采样共享同一份定义，无需依赖模型发起工具调用。
+
+在仓库根目录生成合成 SQLite 库和只含生成前暂停题（口径冲突、超出覆盖期）的回放包。FastAPI 启动后，本地生成的库会进入在线数据库下拉框。两个脚本均支持通过 `VSA_DATA_DIR` 或 `--data-dir` 选择数据目录。
+
+```bash
+python scripts/build_cn_ecommerce.py
+python scripts/record_business.py --fixture
+python scripts/record_business.py --check
+```
+
+设置 `VSA_VLLM_BASE_URL` 后，运行 `python scripts/record_business.py` 即可录制全部业务案例。原始事件记录写到 `runs/business-<日期>/`，静态页面使用 `docs/data/business_cases.json`。发布前运行 `python scripts/record_business.py --check` 和 `python scripts/check_public.py`。业务案例待录制时可继续查看 BIRD 回放。
+
 ## MCP
 
 启动命令为 `python -m vsa.mcp_server`。安装 `.[demo]` 后，在 Claude Desktop 或 Cursor 的 MCP 配置中加入以下内容，将 `command` 换成本地项目虚拟环境的 Python 绝对路径。
@@ -118,6 +138,6 @@ python scripts/check_public.py
 }
 ```
 
-Windows 的对应路径是 `C:\\path\\to\\querywitness\\.venv\\Scripts\\python.exe`（在 JSON 字符串内使用双反斜杠）。默认回放 `docs/data/cases.json`，可通过资源 `vsa://databases` 查看支持的数据库。`ask_data(question, database)` 接受录制案例的原始英文问题。设置服务器配置项 `env.VSA_VLLM_BASE_URL` 即切换在线，并按上文设置认证与本地快照。
+Windows 的对应路径是 `C:\\path\\to\\querywitness\\.venv\\Scripts\\python.exe`（在 JSON 字符串内使用双反斜杠）。默认回放业务和 BIRD 数据包，可通过资源 `vsa://databases` 查看支持的数据库。`ask_data(question, database)` 接受录制案例的原始问题，业务案例使用中文。设置服务器配置项 `env.VSA_VLLM_BASE_URL` 即切换在线，并按上文设置认证与本地快照。
 
-`ask_data` 返回决策、列名、至多前 20 行、SQL、支持票数与有效样本数、路由理由和轨迹 ID。需要复核时，文本以 `[待人工复核]` 开头，并给出候选执行结果。找不到数据库或五次在线采样全部超时时，工具返回 `isError`。
+`ask_data` 返回决策、列名、至多前 20 行、SQL、支持票数与有效样本数、路由理由和轨迹 ID。业务案例还返回 `metric_context`，口径冲突时以 `[待确认口径]` 开头列出候选。执行结果需要复核时，文本以 `[待人工复核]` 开头，并给出候选执行结果。找不到数据库或五次在线采样全部超时时，工具返回 `isError`。

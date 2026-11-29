@@ -10,8 +10,8 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .core import DOCS, find_case, load_bundle, replay_events
-from .online import AskError, connect, data_dir, get_path, model_config, online_databases, online_events
+from .core import DOCS, find_case, load_bundle, load_business_bundle, replay_events
+from .online import AskError, ask_events, connect, data_dir, get_path, model_config, online_databases
 
 
 class AskRequest(BaseModel):
@@ -29,9 +29,9 @@ def stream(events):
         yield 'event: error\ndata: {"message":"读取本地数据库失败。"}\n\n'
 
 
-def online_stream(stack, model, question, db_id, path):
+def online_stream(stack, events):
     with stack:
-        yield from stream(online_events(model, question, db_id, path))
+        yield from stream(events)
 
 
 def create_app(docs=DOCS):
@@ -45,6 +45,7 @@ def create_app(docs=DOCS):
     @app.get("/api/cases")
     def cases():
         return load_bundle(docs) | {
+            "business_cases": load_business_bundle(docs)["cases"],
             "online_configured": bool(os.environ.get("VSA_VLLM_BASE_URL")),
             "online_databases": online_databases(data_dir()),
         }
@@ -57,14 +58,15 @@ def create_app(docs=DOCS):
         if online:
             with ExitStack() as stack:
                 try:
-                    config = model_config()
-                    path = get_path(data_dir(), request.db_id)
-                    model = stack.enter_context(connect(config))
+                    prepared = ask_events(stack, question, request.db_id, data_dir(), path_for=get_path,
+                                          configure=model_config, connector=connect, config_first=True)
                 except AskError as exc:
                     raise HTTPException(404 if exc.code == "database" else 503, detail=str(exc)) from None
-                events = online_stream(stack.pop_all(), model, question, request.db_id, path)
+                events = online_stream(stack.pop_all(), prepared)
         else:
             case = find_case(load_bundle(docs), question, request.db_id)
+            if case is None:
+                case = find_case(load_business_bundle(docs), question, request.db_id)
             if case is None:
                 raise HTTPException(404, detail="回放数据包没有这道题。请选择已录制案例。")
             events = stream(replay_events(case))

@@ -3,6 +3,8 @@ const api = document.querySelector('meta[name="vsa-api"]').content;
 const locale = new Intl.NumberFormat("zh-CN");
 let bundle;
 let activeRequest;
+let section = "business";
+const businessDb = "cn_ecommerce";
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -64,7 +66,7 @@ function renderSamples(record) {
   const {consistency, samples, groups} = record;
   $("sample-caption").textContent = `有效采样 ${consistency.valid}/${consistency.total} · 按 SQL 执行结果归组投票`;
   const rows = groups.map((group) => ({
-    label: `结果组 ${group.id}${group.winner ? " · 胜出" : ""}${group.empty ? " · 空结果" : ""}`,
+    label: `结果组 ${group.id}${group.winner ? (group.support > 1 ? " · 胜出" : " · 展示样本") : ""}${group.empty ? " · 空结果" : ""}`,
     support: group.support,
     preview: group.rows[0]?.map((value) => value ?? "NULL").join(" · "),
     color: group.empty ? "#9b661e" : group.winner ? "#27634d" : "#819d8d",
@@ -114,22 +116,102 @@ function renderTimeline(record) {
   $("timeline").scrollTop = 0;
 }
 
-function render(record) {
-  $("answer").hidden = $("audit").hidden = false;
+function metricDetails(metric) {
+  const details = node("details");
+  details.append(
+    node("summary", metric.category + "｜" + metric.name + "（识别词：" + metric.term + "）"),
+    node("p", "业务定义：" + metric.definition), node("p", "查库约束：" + metric.sql_hint),
+  );
+  return details;
+}
+
+function renderMetricContext(context) {
+  const card = $("metric-context");
+  card.hidden = !context;
+  card.replaceChildren();
+  if (!context) return;
+  card.className = "metric-context " + (context.out_of_range?.length ? "conflict" : context.status);
+  const title = {matched: "已对齐业务口径", conflict: "口径有歧义，需先确认", none: "未匹配到预置口径"}[context.status];
+  const coverage = context.coverage ? ` · 数据覆盖 ${context.coverage.start} 至 ${context.coverage.end}` : "";
+  card.append(node("h3", title), node("p", "口径版本 " + context.version + coverage, "metadata"));
+  if (context.out_of_range?.length) {
+    card.append(node("p", `所问时间（${context.out_of_range.join("、")}）超出当前数据范围，未执行查库`, "metric-range"));
+  }
+  if (context.status === "matched") {
+    card.append(...context.matched.map((metric, index) => {
+      const details = metricDetails(metric);
+      details.open = index === 0;
+      return details;
+    }));
+  } else if (context.status === "conflict") {
+    const options = node("div", null, "metric-options");
+    const links = node("div", null, "metric-links");
+    for (const metric of context.candidates) {
+      const details = metricDetails(metric);
+      details.open = true;
+      const item = node("article");
+      item.append(details);
+      options.append(item);
+      const caseId = {gmv: "business-1", net_sales: "business-2"}[metric.id];
+      if (!caseId) continue;
+      const target = bundle.business_cases.find((record) => record.id === caseId);
+      const button = node("button", "对照查看「" + metric.name + "」案例");
+      button.type = "button";
+      button.disabled = !target;
+      if (target) button.addEventListener("click", () => showSection("business", target));
+      else button.title = "该口径对应案例暂未录制";
+      links.append(button);
+    }
+    card.append(options, links);
+  } else {
+    card.append(node("p", context.rules.length
+      ? "未匹配到预置指标，仍套用默认规则，由 5 次采样投票把关。"
+      : "未匹配到预置指标，本题按问题要求不过滤测试账号，由 5 次采样投票把关。"));
+  }
+  if (context.rules.length) {
+    const rules = node("details");
+    rules.append(node("summary", `默认规则（${context.rules.length} 条）`), ...context.rules.map((rule) => node("p", rule)));
+    card.append(rules);
+  }
+}
+
+function renderQuestion(record) {
+  $("answer").hidden = false;
   $("answer").dataset.caseId = record.id ?? "";
-  $("case-meta").textContent = [record.id == null ? "" : `#${record.id}`, record.db_id, record.difficulty].filter(Boolean).join(" · ");
+  const businessIndex = (bundle.business_cases || []).indexOf(record);
+  $("case-meta").textContent = businessIndex >= 0
+    ? `案例 ${businessIndex + 1}/${bundle.business_cases.length} · 合成电商库`
+    : [record.id == null ? "" : `#${record.id}`, record.db_id, record.difficulty].filter(Boolean).join(" · ");
   $("question").textContent = record.question;
+  const lang = record.metric_context || record.db_id === businessDb ? "zh-CN" : "en";
+  $("question").lang = $("evidence").querySelector("p").lang = lang;
   $("evidence").hidden = !record.evidence;
   $("evidence").open = $("sample-detail").open = false;
   $("evidence").querySelector("p").textContent = record.evidence || "";
+  renderMetricContext(record.metric_context);
+}
+
+function render(record) {
+  renderQuestion(record);
+  const context = record.metric_context;
+  const conflict = context?.status === "conflict" || Boolean(context?.out_of_range?.length);
+  $("audit").hidden = $("support").hidden = $("result-content").hidden = conflict;
+  $("conflict-note").hidden = !conflict;
+  $("answer").classList.toggle("paused", conflict);
+  $("conflict-note").textContent = context?.status === "conflict"
+    ? "已在生成 SQL 和查库前暂停（0 次采样）。可点上方按钮对照查看两种口径各自的回放案例。"
+    : "已在生成 SQL 和查库前暂停（0 次采样），避免对没有数据的月份返回误导性的 0 或空表。";
+  $("decision-box").hidden = false;
   const review = record.decision === "needs_review";
   $("decision-box").classList.toggle("review", review);
-  $("decision").textContent = review ? "转人工复核" : "自动放行（直接返回）";
+  $("decision").textContent = context?.status === "conflict" ? "已暂停 · 待确认口径"
+    : conflict ? "已暂停 · 超出数据时间范围" : review ? "转人工复核" : "自动放行 · 直接返回";
   $("support").textContent = `${record.consistency.support}/${record.consistency.total} 票`;
   $("correct").hidden = typeof record.correct !== "boolean";
   $("correct").classList.toggle("wrong", record.correct === false);
   $("correct").textContent = record.correct ? "离线答案核对：正确" : "离线答案核对：错误";
   $("reasons").replaceChildren(...record.reasons.map((reason) => node("li", reason)));
+  if (conflict) return;
   $("copy-sql").disabled = !record.sql;
   $("copy-sql").textContent = "复制 SQL";
   $("sql").textContent = record.sql || "未提交 SQL";
@@ -183,7 +265,14 @@ async function request(question, dbId, online, signal) {
         const name = event.slice(7);
         const payload = JSON.parse(data.slice(6));
         if (name === "error") throw new Error(payload.message);
-        if (name === "step") {
+        if (name === "metric_context") {
+          record.metric_context = payload;
+          if (online && !signal.aborted) {
+            renderQuestion({question, db_id: dbId, metric_context: payload});
+            $("decision-box").hidden = $("result-content").hidden = $("conflict-note").hidden = true;
+            status(payload.status === "conflict" || payload.out_of_range?.length ? "" : "正在并发运行 5 次采样…");
+          }
+        } else if (name === "step") {
           record.timeline.push(payload);
         } else if (name === "sample_done") {
           record.samples.push(payload);
@@ -204,22 +293,37 @@ async function request(question, dbId, online, signal) {
 
 function setMode(online) {
   activeRequest?.abort();
+  activeRequest = null;
   $("online-panel").hidden = !online;
   $("replay-mode").setAttribute("aria-pressed", !online);
   $("online-mode").setAttribute("aria-pressed", online);
   $("answer").hidden = $("audit").hidden = true;
+  $("metrics-panel").hidden = online || section === "business";
   status();
-  if (online && !bundle.online_configured) {
-    status("在线模式不可用。服务端尚未设置 VSA_VLLM_BASE_URL。", true);
-  } else if (online && !bundle.online_databases.length) {
+  updateAsk();
+  if (online && !bundle.online_databases.length) {
     status("在线模式不可用。本地未准备 SQLite 数据库。", true);
+  } else if (online) {
+    onlineStatus();
   }
+}
+
+function onlineStatus() {
+  if (bundle.online_configured) return;
+  const business = $("database").value === businessDb;
+  status(business ? "可检查业务口径。运行采样需要配置模型。"
+    : "在线模式不可用。服务端尚未设置 VSA_VLLM_BASE_URL。", !business);
+}
+
+function updateAsk() {
+  const dbId = $("database").value;
+  $("ask").disabled = !dbId || (!bundle.online_configured && dbId !== businessDb);
 }
 
 async function showCase(record) {
   setMode(false);
   for (const button of $("case-list").children) {
-    button.setAttribute("aria-current", +button.dataset.caseId === record.id);
+    button.setAttribute("aria-current", button.dataset.caseId === String(record.id));
   }
   if (!api) {
     render(record);
@@ -235,34 +339,67 @@ async function showCase(record) {
   }
 }
 
-async function start() {
-  const response = await fetch(api ? `${api}/api/cases` : "./data/cases.json");
-  if (!response.ok) throw new Error("无法读取回放数据。");
-  bundle = await response.json();
-  $("metadata").textContent = `${bundle.model} · ${bundle.dataset} · 录制于 ${bundle.recorded_on}`;
-  $("online-mode").hidden = !api;
-  for (const dbId of bundle.online_databases || []) {
-    $("database").append(new Option(dbId, dbId));
-  }
-  $("ask").disabled = !bundle.online_configured || !bundle.online_databases?.length;
-  for (const record of bundle.cases) {
+function showSection(name, selected) {
+  section = name;
+  const business = section === "business";
+  const records = business ? bundle.business_cases : bundle.cases;
+  $("business-section").setAttribute("aria-pressed", business);
+  $("bird-section").setAttribute("aria-pressed", !business);
+  $("subtitle").textContent = business ? "先对齐业务口径再查库 · 歧义或超出数据范围先确认 · 多次采样不一致转人工"
+    : "真实执行 SQL · 5 次采样投票 · 票数不足转人工";
+  $("metadata").textContent = business
+    ? "合成中文电商数据（2026-07 至 2026-10），只演示口径对齐与拦截流程，不报准确率；量化结果见「BIRD 500」"
+    : `${bundle.model} · ${bundle.dataset} · 录制于 ${bundle.recorded_on}`;
+  $("pending-recording").hidden = !business || records.length > 0;
+  $("case-list").replaceChildren(...records.map((record) => {
     const button = node("button", null, "case");
     button.type = "button";
     button.id = record.id;
     button.dataset.caseId = record.id;
-    button.append(node("strong", record.label), node("small", `#${record.id} · ${record.db_id}`, "metadata mono"));
+    if (business) button.classList.add(record.decision === "answer" ? "passed" : "held");
+    button.append(node("strong", record.label));
+    if (!business) button.append(node("small", `#${record.id} · ${record.db_id}`, "metadata mono"));
     button.addEventListener("click", () => showCase(record));
-    $("case-list").append(button);
+    return button;
+  }));
+  if (selected || records.length) return showCase(selected || records[0]);
+  setMode(false);
+}
+
+async function staticBusinessCases() {
+  const response = await fetch("./data/business_cases.json");
+  if (response.status === 404) return [];
+  if (!response.ok) throw new Error("业务回放数据加载失败，请刷新页面重试。");
+  const body = await response.text();
+  return body.trim() ? (JSON.parse(body)?.cases || []) : [];
+}
+
+async function start() {
+  const response = await fetch(api ? `${api}/api/cases` : "./data/cases.json");
+  if (!response.ok) throw new Error("回放数据加载失败，请刷新页面重试。");
+  bundle = await response.json();
+  bundle.business_cases = api ? (bundle.business_cases || []) : await staticBusinessCases();
+  $("online-mode").hidden = !api;
+  for (const dbId of bundle.online_databases || []) {
+    $("database").append(new Option(dbId, dbId));
   }
+  if (bundle.online_databases?.includes(businessDb)) $("database").value = businessDb;
+  $("database").addEventListener("change", () => {
+    setMode(true);
+  });
   renderMetrics(bundle.metrics);
+  $("business-section").addEventListener("click", () => showSection("business"));
+  $("bird-section").addEventListener("click", () => showSection("bird"));
   $("online-mode").addEventListener("click", () => {
     setMode(true);
     for (const button of $("case-list").children) button.removeAttribute("aria-current");
   });
-  $("replay-mode").addEventListener("click", () => showCase(bundle.cases[0]));
+  $("replay-mode").addEventListener("click", () => showSection(section));
   const counterexample = bundle.cases.find((record) => record.id === 59);
-  $("counterexample").addEventListener("click", () => showCase(counterexample));
-  await showCase(location.hash === "#59" ? counterexample : bundle.cases[0]);
+  $("counterexample").addEventListener("click", () => showSection("bird", counterexample));
+  const linked = (bundle.business_cases || []).find((record) => "#" + record.id === location.hash);
+  if (location.hash === "#59") await showSection("bird", counterexample);
+  else await showSection("business", linked);
 }
 
 $("ask-form").addEventListener("submit", async (event) => {
@@ -273,9 +410,10 @@ $("ask-form").addEventListener("submit", async (event) => {
   const controller = new AbortController();
   activeRequest = controller;
   $("ask").disabled = true;
-  status("正在并发运行 5 次采样…");
+  const dbId = $("database").value;
+  status(dbId === businessDb ? "正在处理问题…" : "正在并发运行 5 次采样…");
   try {
-    const record = await request(question, $("database").value, true, controller.signal);
+    const record = await request(question, dbId, true, controller.signal);
     if (!controller.signal.aborted) {
       render(record);
       status();
@@ -283,7 +421,7 @@ $("ask-form").addEventListener("submit", async (event) => {
   } catch (error) {
     if (!controller.signal.aborted) status(error.message, true);
   } finally {
-    $("ask").disabled = !bundle.online_configured || !bundle.online_databases.length;
+    if (activeRequest === controller) updateAsk();
   }
 });
 

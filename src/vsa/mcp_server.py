@@ -3,6 +3,7 @@
 import json
 import os
 import sqlite3
+from contextlib import ExitStack
 from pathlib import Path
 from uuid import uuid4
 
@@ -10,8 +11,8 @@ import anyio
 from mcp import types
 from mcp.server import MCPServer
 
-from .demo.core import DOCS, find_case, load_bundle
-from .demo.online import AskError, connect, data_dir, get_path, model_config, online_databases, online_events
+from .demo.core import DOCS, find_case, load_bundle, load_business_bundle
+from .demo.online import AskError, ask_events, collect_case, connect, data_dir, get_path, model_config, online_databases
 
 
 def reply(case):
@@ -22,6 +23,13 @@ def reply(case):
     lines = [
         ("[待人工复核] " if review else "直接返回。") + "；".join(body["reasons"]),
     ]
+    if "metric_context" in case:
+        body["metric_context"] = case["metric_context"]
+        context = case["metric_context"]
+        if context["status"] == "conflict":
+            lines[0] = "[待确认口径] " + "；".join(body["reasons"])
+        elif context.get("out_of_range"):
+            lines[0] = "[待确认数据范围] " + "；".join(body["reasons"])
     groups = case.get("groups", [])
     if review and groups:
         lines.append("候选执行结果（每组最多展示前 3 行）：")
@@ -40,19 +48,12 @@ def reply(case):
 
 
 def live_case(question, database):
-    path = get_path(data_dir(), database)
-    case = {"samples": []}
     try:
-        with connect(model_config()) as model:
-            for name, payload in online_events(model, question, database, path):
-                if name == "sample_done":
-                    case["samples"].append(payload)
-                elif name != "step":
-                    case.update(payload)
+        with ExitStack() as stack:
+            return collect_case(ask_events(stack, question, database, data_dir(),
+                                           path_for=get_path, configure=model_config, connector=connect))
     except (sqlite3.Error, OSError):
         raise AskError("execution_error", "读取本地数据库失败。") from None
-    case["samples"].sort(key=lambda sample: sample["sample"])
-    return case
 
 
 def create_server(*, docs: Path = DOCS, online: bool | None = None):
@@ -62,7 +63,8 @@ def create_server(*, docs: Path = DOCS, online: bool | None = None):
     @server.resource("vsa://databases", name="databases", mime_type="application/json")
     def databases() -> str:
         names = (online_databases(data_dir()) if use_online else
-                 sorted({case["db_id"] for case in load_bundle(docs)["cases"]}))
+                 sorted({case["db_id"] for bundle in (load_bundle(docs), load_business_bundle(docs))
+                         for case in bundle["cases"]}))
         return json.dumps({"databases": names}, ensure_ascii=False)
 
     @server.tool(annotations=types.ToolAnnotations(read_only_hint=True))
@@ -75,9 +77,12 @@ def create_server(*, docs: Path = DOCS, online: bool | None = None):
                 case = await anyio.to_thread.run_sync(live_case, question.strip(), database)
             else:
                 bundle = load_bundle(docs)
-                if database not in bundle["benchmark_databases"]:
+                business = load_business_bundle(docs)
+                if database not in bundle["benchmark_databases"] and not any(
+                    case["db_id"] == database for case in business["cases"]
+                ):
                     raise AskError("database", "数据库不存在。请查阅 vsa://databases。")
-                case = find_case(bundle, question, database)
+                case = find_case(bundle, question, database) or find_case(business, question, database)
                 if case is None:
                     raise AskError("unrecorded", "回放数据包没有这道题。请选择已录制案例。")
         except AskError as exc:

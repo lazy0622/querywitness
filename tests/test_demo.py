@@ -19,7 +19,13 @@ def bundle():
 def test_public_bundle(bundle):
     raw = (DOCS / "data" / "cases.json").read_bytes()
     export["scan_bundle"](bundle, raw)
-    assert set((DOCS / "data").rglob("*")) == {DOCS / "data" / "cases.json"}
+    data = DOCS / "data"
+    business = data / "business_cases.json"
+    assert set(data.rglob("*")) - {business} == {data / "cases.json"}
+    if business.exists():
+        business_raw = business.read_bytes()
+        if business_raw.strip():
+            export["scan_bundle"](json.loads(business_raw), business_raw)
     assert 6 <= len(bundle["cases"]) <= 8
     assert any(case["consistency"]["support"] == 5 and case["correct"] is False
                for case in bundle["cases"])

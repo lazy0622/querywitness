@@ -235,6 +235,12 @@ def _looks_exploratory(sql, question):
         r"\b(?:top|bottom|first|last|highest|lowest|largest|smallest|most|least)\s+(?:\d+|"
         r"one|two|three|four|five|six|seven|eight|nine|ten)\b", question, re.IGNORECASE,
     )
+    ranked = ranked or re.search(
+        r"排名[前后]|(?:最高|最低|最多|最少|最好|最差)的?\s*[\d零〇一二两三四五六七八九十百]+"
+        r"|前\s*[\d零〇一二两三四五六七八九十百]+"
+        r"(?![\d零〇一二两三四五六七八九十百]|\s*个?\s*(?:小时|分钟|秒|天|日|周|星期|月|季度|季|年))",
+        question,
+    )
     return statement.args.get("limit") is not None and not ranked
 
 

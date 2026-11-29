@@ -1,0 +1,1693 @@
+{
+  "dataset": "合成中文电商",
+  "recorded_on": "2026-11-29",
+  "fixture": false,
+  "cases": [
+    {
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT \\n    o.channel,\\n    SUM(o.paid_amount) / 100.0 AS gmv_yuan\\nFROM orders o\\nJOIN users u ON o.user_id = u.user_id\\nWHERE u.is_internal_test = 0\\n    AND o.paid_at IS NOT NULL\\n    AND o.order_status IN ('paid', 'shipped', 'completed')\\n    AND strftime('%Y-%m', o.paid_at) = '2026-10'\\nGROUP BY o.channel;\"}",
+          "result": "{\"columns\": [\"channel\", \"gmv_yuan\"], \"row_count\": 3, \"remaining_steps\": 6}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"SELECT \\n    o.channel,\\n    SUM(o.paid_amount) / 100.0 AS gmv_yuan\\nFROM orders o\\nJOIN users u ON o.user_id = u.user_id\\nWHERE u.is_internal_test = 0\\n    AND o.paid_at IS NOT NULL\\n    AND o.order_status IN ('paid', 'shipped', 'completed')\\n    AND strftime('%Y-%m', o.paid_at) = '2026-10'\\nGROUP BY o.channel;\"}",
+          "result": "{\"columns\": [\"channel\", \"gmv_yuan\"], \"row_count\": 3, \"remaining_steps\": 5}",
+          "guard_hit": false,
+          "forced_submit": false
+        }
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "SELECT \n    o.channel,\n    SUM(o.paid_amount) / 100.0 AS gmv_yuan\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE u.is_internal_test = 0\n    AND o.paid_at IS NOT NULL\n    AND o.order_status IN ('paid', 'shipped', 'completed')\n    AND strftime('%Y-%m', o.paid_at) = '2026-10'\nGROUP BY o.channel;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 4324,
+          "completion_tokens": 382,
+          "elapsed_s": 6.071631700004218,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT o.channel, SUM(o.paid_amount) / 100.0 as gmv_yuan\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE u.is_internal_test = 0\n  AND o.paid_at IS NOT NULL\n  AND o.order_status IN ('paid', 'shipped', 'completed')\n  AND substr(o.paid_at, 1, 7) = '2026-10'\nGROUP BY o.channel\nORDER BY gmv_yuan DESC",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 10658,
+          "completion_tokens": 697,
+          "elapsed_s": 10.13497029998689,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "SELECT \n    o.channel,\n    SUM(o.paid_amount) / 100.0 AS gmv\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE u.is_internal_test = 0\n  AND o.paid_at IS NOT NULL\n  AND o.order_status IN ('paid', 'shipped', 'completed')\n  AND o.paid_at >= '2026-10-01'\n  AND o.paid_at < '2026-11-01'\nGROUP BY o.channel\nORDER BY gmv DESC;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 8167,
+          "completion_tokens": 626,
+          "elapsed_s": 9.287267000006977,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT \n    o.channel,\n    SUM(o.paid_amount) / 100.0 AS gmv_yuan\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE u.is_internal_test = 0\n    AND o.paid_at IS NOT NULL\n    AND o.order_status IN ('paid', 'shipped', 'completed')\n    AND strftime('%Y-%m', o.paid_at) = '2026-10'\nGROUP BY o.channel;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 4324,
+          "completion_tokens": 382,
+          "elapsed_s": 6.1240083999873605,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "SELECT \n    o.channel,\n    SUM(o.paid_amount) / 100.0 as gmv\nFROM orders o\nINNER JOIN users u ON o.user_id = u.user_id\nWHERE u.is_internal_test = 0\n    AND o.paid_at IS NOT NULL\n    AND o.order_status IN ('paid', 'shipped', 'completed')\n    AND substr(o.paid_at, 1, 7) = '2026-10'\nGROUP BY o.channel\nORDER BY o.channel",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 10720,
+          "completion_tokens": 728,
+          "elapsed_s": 10.354035700001987,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 5,
+          "empty": false
+        }
+      ],
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "support": 5,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "channel",
+            "gmv_yuan"
+          ],
+          "rows": [
+            [
+              "小程序",
+              134703.4
+            ],
+            [
+              "直播",
+              123954.2
+            ],
+            [
+              "自营商城",
+              110530.1
+            ]
+          ],
+          "row_count": 3
+        }
+      ],
+      "consistency": {
+        "support": 5,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "answer",
+      "reasons": [
+        "5/5 次采样得出同一执行结果，达到 0.80 阈值"
+      ],
+      "trace_id": "69638611a7b34afd91c51fad4e586387",
+      "question": "2026年10月各渠道的支付GMV是多少？",
+      "db_id": "cn_ecommerce",
+      "sql": "SELECT \n    o.channel,\n    SUM(o.paid_amount) / 100.0 AS gmv_yuan\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE u.is_internal_test = 0\n    AND o.paid_at IS NOT NULL\n    AND o.order_status IN ('paid', 'shipped', 'completed')\n    AND strftime('%Y-%m', o.paid_at) = '2026-10'\nGROUP BY o.channel;",
+      "guard_hits": 0,
+      "prompt_tokens": 38193,
+      "completion_tokens": 2815,
+      "elapsed_s": 10.358605599991279,
+      "columns": [
+        "channel",
+        "gmv_yuan"
+      ],
+      "rows": [
+        [
+          "小程序",
+          134703.4
+        ],
+        [
+          "直播",
+          123954.2
+        ],
+        [
+          "自营商城",
+          110530.1
+        ]
+      ],
+      "row_count": 3,
+      "metric_context": {
+        "status": "matched",
+        "version": "2026.11",
+        "matched": [
+          {
+            "id": "gmv",
+            "name": "支付 GMV",
+            "category": "运营口径",
+            "definition": "按订单支付时间统计实付总额，含运费，不扣退款。有效支付订单的 paid_at 非空，状态为 paid、shipped 或 completed。",
+            "sql_hint": "按 orders.paid_at 归期，每单只累计一次 paid_amount，避免 JOIN 退款或明细后重复求和。金额为整数分，展示时除以 100.0 转为元。",
+            "tables": [
+              "orders",
+              "users"
+            ],
+            "time_basis": "orders.paid_at（北京时间）",
+            "term": "支付GMV"
+          }
+        ],
+        "candidates": [],
+        "rules": [
+          "默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。"
+        ],
+        "evidence": "业务口径（合成电商示例口径，版本 2026.11）\n默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。\n[运营口径] 支付 GMV（命中词：支付GMV）\n定义：按订单支付时间统计实付总额，含运费，不扣退款。有效支付订单的 paid_at 非空，状态为 paid、shipped 或 completed。\nSQL 约束：按 orders.paid_at 归期，每单只累计一次 paid_amount，避免 JOIN 退款或明细后重复求和。金额为整数分，展示时除以 100.0 转为元。",
+        "conflicts": [],
+        "coverage": {
+          "start": "2026-07-01",
+          "end": "2026-10-31"
+        },
+        "out_of_range": []
+      },
+      "id": "business-1",
+      "label": "支付 GMV · 直接返回"
+    },
+    {
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 1,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"orders\"}",
+          "result": "{\"table\": \"orders\", \"columns\": [{\"name\": \"order_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"user_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"channel\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"order_status\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"created_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"paid_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"goods_amount\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"shipping_fee\", \"type\": \"INTEGER\", \"primary_key_…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"refunds\"}",
+          "result": "{\"table\": \"refunds\", \"columns\": [{\"name\": \"refund_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"order_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"refund_status\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"refund_amount\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"refunded_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}], \"foreign_keys\": [{\"id\": 0, \"position\": 0, \"column\": \"order_id\", \"table\": \"orders\", \"target_column\": \"order_id\"}], \"remaining_steps\": 6}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"users\"}",
+          "result": "{\"table\": \"users\", \"columns\": [{\"name\": \"user_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"register_time\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"province\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"region\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"is_internal_test\", \"type\": \"INTEGER\", \"primary_key_position\": 0}], \"foreign_keys\": [], \"remaining_steps\": 5}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 4,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"orders\", \"column\": \"channel\", \"keyword\": \"\"}",
+          "result": "{\"remaining_steps\": 4}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 5,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT o.channel, SUM(o.paid_amount - o.shipping_fee) as total_payment\\nFROM orders o\\nJOIN users u ON o.user_id = u.user_id\\nWHERE u.is_internal_test = 0\\nAND o.paid_at >= '2026-10-01' AND o.paid_at < '2026-11-01'\\nGROUP BY o.channel\"}",
+          "result": "{\"columns\": [\"channel\", \"total_payment\"], \"row_count\": 3, \"remaining_steps\": 3}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 6,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT o.channel, SUM(r.refund_amount) as total_refund\\nFROM refunds r\\nJOIN orders o ON r.order_id = o.order_id\\nJOIN users u ON o.user_id = u.user_id\\nWHERE u.is_internal_test = 0\\nAND r.refunded_at >= '2026-10-01' AND r.refunded_at < '2026-11-01'\\nAND r.refund_status = 'approved'\\nGROUP BY o.channel\"}",
+          "result": "{\"columns\": [\"channel\", \"total_refund\"], \"row_count\": 3, \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 7,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"SELECT channel, SUM(net_amount) / 100.0 as net_sales_yuan\\nFROM (\\n    SELECT o.channel, (o.paid_amount - o.shipping_fee) as net_amount\\n    FROM orders o\\n    JOIN users u ON o.user_id = u.user_id\\n    WHERE u.is_internal_test = 0\\n    AND o.paid_at >= '2026-10-01' AND o.paid_at < '2026-11-01'\\n    \\n    UNION ALL\\n    \\n    SELECT o.channel, -r.refund_amount as net_amount\\n    FROM refunds r\\n    JOIN orders o ON r.order_id = o.order_id\\n    JOIN users u ON o.user_…",
+          "result": "{\"columns\": [\"channel\", \"net_sales_yuan\"], \"row_count\": 3, \"remaining_steps\": 1, \"step_instruction\": \"Use your final step to call submit_sql with your best query.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        }
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "SELECT channel, SUM(net_amount) / 100.0 as net_sales_yuan\nFROM (\n    SELECT o.channel, (o.paid_amount - o.shipping_fee) as net_amount\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n    AND o.paid_at >= '2026-10-01' AND o.paid_at < '2026-11-01'\n    \n    UNION ALL\n    \n    SELECT o.channel, -r.refund_amount as net_amount\n    FROM refunds r\n    JOIN orders o ON r.order_id = o.order_id\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n    AND r.refunded_at >= '2026-10-01' AND r.refunded_at < '2026-11-01'\n    AND r.refund_status = 'approved'\n)\nGROUP BY channel",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 17913,
+          "completion_tokens": 1047,
+          "elapsed_s": 16.81285219997517,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 3,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT channel, SUM(paid_amount - shipping_fee) / 100.0 AS net_sales FROM orders o JOIN users u ON o.user_id = u.user_id WHERE u.is_internal_test = 0 AND o.paid_at LIKE '2026-10%' GROUP BY channel\nUNION ALL\nSELECT ch.channel, SUM(r.refund_amount) / 100.0 AS net_sales FROM refunds r JOIN orders ch ON r.order_id = ch.order_id JOIN users u ON ch.user_id = u.user_id WHERE u.is_internal_test = 0 AND r.refunded_at LIKE '2026-10%' AND r.refund_status = 'approved' GROUP BY ch.channel;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 18218,
+          "completion_tokens": 969,
+          "elapsed_s": 15.846258800011128,
+          "timed_out": false,
+          "group_id": 2,
+          "support": 2,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "SELECT channel, SUM(paid_amount - shipping_fee) / 100.0 AS net_sales FROM orders o JOIN users u ON o.user_id = u.user_id WHERE u.is_internal_test = 0 AND o.paid_at LIKE '2026-10%' GROUP BY channel UNION ALL SELECT o.channel, SUM(r.refund_amount) / 100.0 AS net_sales FROM refunds r JOIN orders o ON r.order_id = o.order_id JOIN users u ON o.user_id = u.user_id WHERE u.is_internal_test = 0 AND r.refunded_at LIKE '2026-10%' AND r.refund_status = 'approved' GROUP BY o.channel",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 19238,
+          "completion_tokens": 993,
+          "elapsed_s": 16.355094200000167,
+          "timed_out": false,
+          "group_id": 2,
+          "support": 2,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT \n    channel,\n    SUM(net_amount) / 100.0 AS net_sales_yuan\nFROM (\n    -- Payments: paid_amount - shipping_fee for October 2026\n    SELECT \n        o.channel,\n        (o.paid_amount - o.shipping_fee) AS net_amount\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND substr(o.paid_at, 1, 7) = '2026-10'\n    \n    UNION ALL\n    \n    -- Refunds: negative refund_amount for approved refunds in October 2026\n    SELECT \n        o.channel,\n        -r.refund_amount AS net_amount\n    FROM refunds r\n    JOIN orders o ON r.order_id = o.order_id\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND r.refund_status = 'approved'\n      AND substr(r.refunded_at, 1, 7) = '2026-10'\n) combined\nGROUP BY channel;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 17329,
+          "completion_tokens": 860,
+          "elapsed_s": 14.407305000000633,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 3,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "WITH payments AS (\n    SELECT o.channel, SUM(o.paid_amount - o.shipping_fee) AS amount\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND o.paid_at >= '2026-10-01'\n      AND o.paid_at < '2026-11-01'\n    GROUP BY o.channel\n),\nrefund_data AS (\n    SELECT o.channel, SUM(r.refund_amount) AS amount\n    FROM refunds r\n    JOIN orders o ON r.order_id = o.order_id\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND r.refunded_at >= '2026-10-01'\n      AND r.refunded_at < '2026-11-01'\n      AND r.refund_status = 'approved'\n    GROUP BY o.channel\n),\ncombined AS (\n    SELECT channel, SUM(amount) AS total_cents\n    FROM (\n        SELECT channel, amount FROM payments\n        UNION ALL\n        SELECT channel, -amount FROM refund_data\n    )\n    GROUP BY channel\n)\nSELECT channel, CAST(total_cents / 100.0 AS REAL) AS net_sales_yuan\nFROM combined\nORDER BY channel",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 21467,
+          "completion_tokens": 1462,
+          "elapsed_s": 21.238729100005003,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 3,
+          "empty": false
+        }
+      ],
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1,
+            4,
+            5
+          ],
+          "support": 3,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "channel",
+            "net_sales_yuan"
+          ],
+          "rows": [
+            [
+              "小程序",
+              125568.79
+            ],
+            [
+              "直播",
+              115055.19
+            ],
+            [
+              "自营商城",
+              102540.81
+            ]
+          ],
+          "row_count": 3
+        },
+        {
+          "id": 2,
+          "samples": [
+            2,
+            3
+          ],
+          "support": 2,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "channel",
+            "net_sales"
+          ],
+          "rows": [
+            [
+              "小程序",
+              133754.4
+            ],
+            [
+              "直播",
+              122998.2
+            ],
+            [
+              "自营商城",
+              109666.1
+            ],
+            [
+              "小程序",
+              8185.61
+            ],
+            [
+              "直播",
+              7943.01
+            ],
+            [
+              "自营商城",
+              7125.29
+            ]
+          ],
+          "row_count": 6
+        }
+      ],
+      "consistency": {
+        "support": 3,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "needs_review",
+      "reasons": [
+        "5 次采样中，胜出组有 3 次结果一致"
+      ],
+      "trace_id": "36a102496e48421885499ac406022a42",
+      "question": "2026年10月各渠道扣退款后的净销售额是多少？",
+      "db_id": "cn_ecommerce",
+      "sql": "SELECT channel, SUM(net_amount) / 100.0 as net_sales_yuan\nFROM (\n    SELECT o.channel, (o.paid_amount - o.shipping_fee) as net_amount\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n    AND o.paid_at >= '2026-10-01' AND o.paid_at < '2026-11-01'\n    \n    UNION ALL\n    \n    SELECT o.channel, -r.refund_amount as net_amount\n    FROM refunds r\n    JOIN orders o ON r.order_id = o.order_id\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n    AND r.refunded_at >= '2026-10-01' AND r.refunded_at < '2026-11-01'\n    AND r.refund_status = 'approved'\n)\nGROUP BY channel",
+      "guard_hits": 0,
+      "prompt_tokens": 94165,
+      "completion_tokens": 5331,
+      "elapsed_s": 21.245228299987502,
+      "columns": [
+        "channel",
+        "net_sales_yuan"
+      ],
+      "rows": [
+        [
+          "小程序",
+          125568.79
+        ],
+        [
+          "直播",
+          115055.19
+        ],
+        [
+          "自营商城",
+          102540.81
+        ]
+      ],
+      "row_count": 3,
+      "metric_context": {
+        "status": "matched",
+        "version": "2026.11",
+        "matched": [
+          {
+            "id": "net_sales",
+            "name": "净销售额",
+            "category": "财务口径",
+            "definition": "按本期支付的实付金额减去运费，再减本期已批准退款金额。支付按支付时间、退款按退款时间分别归期，退款归到原订单渠道。",
+            "sql_hint": "分别按 orders.paid_at 汇总 paid_amount - shipping_fee、按 refunds.refunded_at 汇总 approved 的 refund_amount，再用 UNION ALL 合并有贡献的渠道，保留只有退款的渠道；两边均应用账号规则。金额为整数分，展示时转为元。无支付且无退款时不补零行。",
+            "tables": [
+              "orders",
+              "refunds",
+              "users"
+            ],
+            "time_basis": "orders.paid_at 和 refunds.refunded_at 各自归期（北京时间）",
+            "term": "净销售额"
+          }
+        ],
+        "candidates": [],
+        "rules": [
+          "默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。"
+        ],
+        "evidence": "业务口径（合成电商示例口径，版本 2026.11）\n默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。\n[财务口径] 净销售额（命中词：净销售额）\n定义：按本期支付的实付金额减去运费，再减本期已批准退款金额。支付按支付时间、退款按退款时间分别归期，退款归到原订单渠道。\nSQL 约束：分别按 orders.paid_at 汇总 paid_amount - shipping_fee、按 refunds.refunded_at 汇总 approved 的 refund_amount，再用 UNION ALL 合并有贡献的渠道，保留只有退款的渠道；两边均应用账号规则。金额为整数分，展示时转为元。无支付且无退款时不补零行。",
+        "conflicts": [],
+        "coverage": {
+          "start": "2026-07-01",
+          "end": "2026-10-31"
+        },
+        "out_of_range": []
+      },
+      "id": "business-2",
+      "label": "净销售额 · 分歧转人工"
+    },
+    {
+      "decision": "needs_review",
+      "reasons": [
+        "『销售额』同时对应「支付 GMV（运营口径）」和「净销售额（财务口径）」，已暂停查库，请先确认口径。"
+      ],
+      "trace_id": "8a62158dc775493b8961e4d810830ce2",
+      "question": "2026年10月各渠道的销售额是多少？",
+      "db_id": "cn_ecommerce",
+      "sql": null,
+      "elapsed_s": 3.259998629800975e-05,
+      "columns": [],
+      "rows": [],
+      "row_count": null,
+      "metric_context": {
+        "status": "conflict",
+        "version": "2026.11",
+        "matched": [],
+        "candidates": [
+          {
+            "id": "gmv",
+            "name": "支付 GMV",
+            "category": "运营口径",
+            "definition": "按订单支付时间统计实付总额，含运费，不扣退款。有效支付订单的 paid_at 非空，状态为 paid、shipped 或 completed。",
+            "sql_hint": "按 orders.paid_at 归期，每单只累计一次 paid_amount，避免 JOIN 退款或明细后重复求和。金额为整数分，展示时除以 100.0 转为元。",
+            "tables": [
+              "orders",
+              "users"
+            ],
+            "time_basis": "orders.paid_at（北京时间）",
+            "term": "销售额"
+          },
+          {
+            "id": "net_sales",
+            "name": "净销售额",
+            "category": "财务口径",
+            "definition": "按本期支付的实付金额减去运费，再减本期已批准退款金额。支付按支付时间、退款按退款时间分别归期，退款归到原订单渠道。",
+            "sql_hint": "分别按 orders.paid_at 汇总 paid_amount - shipping_fee、按 refunds.refunded_at 汇总 approved 的 refund_amount，再用 UNION ALL 合并有贡献的渠道，保留只有退款的渠道；两边均应用账号规则。金额为整数分，展示时转为元。无支付且无退款时不补零行。",
+            "tables": [
+              "orders",
+              "refunds",
+              "users"
+            ],
+            "time_basis": "orders.paid_at 和 refunds.refunded_at 各自归期（北京时间）",
+            "term": "销售额"
+          }
+        ],
+        "rules": [
+          "默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。"
+        ],
+        "evidence": "业务口径（合成电商示例口径，版本 2026.11）\n默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。",
+        "conflicts": [
+          "销售额"
+        ],
+        "coverage": {
+          "start": "2026-07-01",
+          "end": "2026-10-31"
+        },
+        "out_of_range": []
+      },
+      "consistency": {
+        "support": 0,
+        "valid": 0,
+        "total": 0
+      },
+      "id": "business-3",
+      "label": "销售额歧义 · 暂停确认"
+    },
+    {
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 1,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"refunds\"}",
+          "result": "{\"table\": \"refunds\", \"columns\": [{\"name\": \"refund_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"order_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"refund_status\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"refund_amount\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"refunded_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}], \"foreign_keys\": [{\"id\": 0, \"position\": 0, \"column\": \"order_id\", \"table\": \"orders\", \"target_column\": \"order_id\"}], \"remaining_steps\": 7}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"orders\"}",
+          "result": "{\"table\": \"orders\", \"columns\": [{\"name\": \"order_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"user_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"channel\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"order_status\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"created_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"paid_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"goods_amount\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"shipping_fee\", \"type\": \"INTEGER\", \"primary_key_…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"users\"}",
+          "result": "{\"table\": \"users\", \"columns\": [{\"name\": \"user_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"register_time\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"province\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"region\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"is_internal_test\", \"type\": \"INTEGER\", \"primary_key_position\": 0}], \"foreign_keys\": [], \"remaining_steps\": 5}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 4,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"refunds\", \"column\": \"refund_status\", \"keyword\": \"\"}",
+          "result": "{\"remaining_steps\": 4}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 5,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"refunds\", \"column\": \"refunded_at\", \"keyword\": \"2026-09\"}",
+          "result": "{\"remaining_steps\": 3}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 6,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT r.refund_id, r.order_id, r.refund_status, r.refunded_at, o.paid_amount, u.is_internal_test\\nFROM refunds r\\nJOIN orders o ON r.order_id = o.order_id\\nJOIN users u ON o.user_id = u.user_id\\nWHERE r.refund_status = 'approved'\\n  AND r.refunded_at >= '2026-09-01'\\n  AND r.refunded_at < '2026-10-01'\\n  AND u.is_internal_test = 0\"}",
+          "result": "{\"columns\": [\"refund_id\", \"order_id\", \"refund_status\", \"refunded_at\", \"paid_amount\", \"is_internal_test\"], \"row_count\": 35, \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 7,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"SELECT SUM(o.paid_amount) \\nFROM refunds r\\nJOIN orders o ON r.order_id = o.order_id\\nJOIN users u ON o.user_id = u.user_id\\nWHERE r.refund_status = 'approved'\\n  AND r.refunded_at >= '2026-09-01'\\n  AND r.refunded_at < '2026-10-01'\\n  AND u.is_internal_test = 0\"}",
+          "result": "{\"columns\": [\"SUM(o.paid_amount)\"], \"row_count\": 1, \"guard_warning\": {\"code\": \"FANOUT_SUM_COUNT\", \"expression\": \"SUM(o.paid_amount)\", \"parent\": \"orders\", \"child\": \"refunds\", \"reason\": \"r can repeat rows from o before aggregation.\", \"next_action\": \"If the measure is meant to be counted once per parent, aggregate the many side by its foreign key before joining. Preserve the question's filters and requested counting grain.\"}, \"remaining_steps\": 1, \"step_instruction\": \"Use your final step to call submit_sql with your best query.\"}",
+          "guard_hit": true,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 8,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"SELECT SUM(o.paid_amount) \\nFROM orders o\\nJOIN users u ON o.user_id = u.user_id\\nWHERE EXISTS (\\n    SELECT 1 FROM refunds r \\n    WHERE r.order_id = o.order_id \\n      AND r.refund_status = 'approved'\\n      AND r.refunded_at >= '2026-09-01'\\n      AND r.refunded_at < '2026-10-01'\\n)\\nAND u.is_internal_test = 0\"}",
+          "result": "{\"columns\": [\"SUM(o.paid_amount)\"], \"row_count\": 1, \"remaining_steps\": 0}",
+          "guard_hit": false,
+          "forced_submit": true
+        }
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "SELECT SUM(o.paid_amount) \nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE EXISTS (\n    SELECT 1 FROM refunds r \n    WHERE r.order_id = o.order_id \n      AND r.refund_status = 'approved'\n      AND r.refunded_at >= '2026-09-01'\n      AND r.refunded_at < '2026-10-01'\n)\nAND u.is_internal_test = 0",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 1,
+          "forced_submit": true,
+          "prompt_tokens": 22525,
+          "completion_tokens": 941,
+          "elapsed_s": 16.92863910002052,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT SUM(o.paid_amount) as total_paid\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE o.order_id IN (\n    SELECT DISTINCT r.order_id \n    FROM refunds r \n    WHERE r.refund_status = 'approved' \n      AND strftime('%Y-%m', r.refunded_at) = '2026-09'\n)\nAND u.is_internal_test = 0",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 1,
+          "forced_submit": true,
+          "prompt_tokens": 21047,
+          "completion_tokens": 1076,
+          "elapsed_s": 18.705308100004913,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "SELECT SUM(o.paid_amount) as total_paid_amount\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE o.order_id IN (\n    SELECT r.order_id\n    FROM refunds r\n    WHERE r.refund_status = 'approved'\n      AND substr(r.refunded_at, 1, 7) = '2026-09'\n)\nAND u.is_internal_test = 0;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 1,
+          "forced_submit": true,
+          "prompt_tokens": 18668,
+          "completion_tokens": 795,
+          "elapsed_s": 14.33448980000685,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT SUM(o.paid_amount) AS total_paid_amount\nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE o.order_id IN (\n    SELECT r.order_id\n    FROM refunds r\n    WHERE r.refund_status = 'approved'\n      AND r.refunded_at LIKE '2026-09%'\n)\nAND u.is_internal_test = 0",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 1,
+          "forced_submit": true,
+          "prompt_tokens": 21485,
+          "completion_tokens": 854,
+          "elapsed_s": 15.630201499996474,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 4,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "SELECT SUM(o.paid_amount) AS total_paid\nFROM orders o\nWHERE o.order_id IN (\n    SELECT r.order_id\n    FROM refunds r\n    JOIN users u ON r.order_id = (SELECT o2.user_id FROM orders o2 WHERE o2.order_id = r.order_id)\n    WHERE r.refund_status = 'approved'\n      AND u.is_internal_test = 0\n)\nAND o.created_at LIKE '2026-09-%'",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 1,
+          "forced_submit": true,
+          "prompt_tokens": 20945,
+          "completion_tokens": 1024,
+          "elapsed_s": 18.150107199995546,
+          "timed_out": false,
+          "group_id": 2,
+          "support": 1,
+          "empty": false
+        }
+      ],
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "support": 4,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "SUM(o.paid_amount)"
+          ],
+          "rows": [
+            [
+              2511620
+            ]
+          ],
+          "row_count": 1
+        },
+        {
+          "id": 2,
+          "samples": [
+            5
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "total_paid"
+          ],
+          "rows": [
+            [
+              40400
+            ]
+          ],
+          "row_count": 1
+        }
+      ],
+      "consistency": {
+        "support": 4,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "needs_review",
+      "reasons": [
+        "选中样本触发 JOIN 扇出守卫"
+      ],
+      "trace_id": "616d9f21900f4355abe96a6134ea2dcb",
+      "question": "2026年9月有过已批准退款的订单，原订单实付总额一共是多少？",
+      "db_id": "cn_ecommerce",
+      "sql": "SELECT SUM(o.paid_amount) \nFROM orders o\nJOIN users u ON o.user_id = u.user_id\nWHERE EXISTS (\n    SELECT 1 FROM refunds r \n    WHERE r.order_id = o.order_id \n      AND r.refund_status = 'approved'\n      AND r.refunded_at >= '2026-09-01'\n      AND r.refunded_at < '2026-10-01'\n)\nAND u.is_internal_test = 0",
+      "guard_hits": 5,
+      "prompt_tokens": 104670,
+      "completion_tokens": 4690,
+      "elapsed_s": 18.709066599985817,
+      "columns": [
+        "SUM(o.paid_amount)"
+      ],
+      "rows": [
+        [
+          2511620
+        ]
+      ],
+      "row_count": 1,
+      "metric_context": {
+        "status": "none",
+        "version": "2026.11",
+        "matched": [],
+        "candidates": [],
+        "rules": [
+          "默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。"
+        ],
+        "evidence": "业务口径（合成电商示例口径，版本 2026.11）\n默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。",
+        "conflicts": [],
+        "coverage": {
+          "start": "2026-07-01",
+          "end": "2026-10-31"
+        },
+        "out_of_range": []
+      },
+      "id": "business-4",
+      "label": "退款订单 · 守卫转人工"
+    },
+    {
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 1,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"orders\"}",
+          "result": "{\"table\": \"orders\", \"columns\": [{\"name\": \"order_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"user_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"channel\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"order_status\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"created_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"paid_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"goods_amount\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"shipping_fee\", \"type\": \"INTEGER\", \"primary_key_…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"users\"}",
+          "result": "{\"table\": \"users\", \"columns\": [{\"name\": \"user_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"register_time\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"province\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"region\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"is_internal_test\", \"type\": \"INTEGER\", \"primary_key_position\": 0}], \"foreign_keys\": [], \"remaining_steps\": 6}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"refunds\"}",
+          "result": "{\"table\": \"refunds\", \"columns\": [{\"name\": \"refund_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"order_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"refund_status\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"refund_amount\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"refunded_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}], \"foreign_keys\": [{\"id\": 0, \"position\": 0, \"column\": \"order_id\", \"table\": \"orders\", \"target_column\": \"order_id\"}], \"remaining_steps\": 5}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 4,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"orders\", \"column\": \"order_status\", \"keyword\": \"\"}",
+          "result": "{\"remaining_steps\": 4}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 5,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"orders\", \"column\": \"channel\", \"keyword\": \"\"}",
+          "result": "{\"remaining_steps\": 3}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 6,
+          "tool": "run_sql",
+          "arguments": "{\"sql\": \"-- Let's first check what dates are in the data and understand the time range\\nSELECT MIN(paid_at), MAX(paid_at) FROM orders WHERE order_status IN ('paid', 'completed');\"}",
+          "result": "{\"columns\": [\"MIN(paid_at)\", \"MAX(paid_at)\"], \"row_count\": 1, \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 7,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"WITH valid_orders AS (\\n    SELECT o.order_id, o.user_id, o.channel, o.paid_at, o.order_status\\n    FROM orders o\\n    JOIN users u ON o.user_id = u.user_id\\n    WHERE u.is_internal_test = 0\\n      AND o.order_status IN ('paid', 'completed')\\n),\\nfirst_orders AS (\\n    SELECT vo.user_id, vo.channel, vo.paid_at AS first_paid_at, vo.order_id AS first_order_id\\n    FROM valid_orders vo\\n    WHERE NOT EXISTS (\\n        SELECT 1 FROM valid_orders vo2\\n        WHERE vo2.us…",
+          "result": "{\"columns\": [\"channel\", \"total_new_customers\", \"repurchasers_count\", \"repurchase_rate\"], \"row_count\": 3, \"remaining_steps\": 1, \"step_instruction\": \"Use your final step to call submit_sql with your best query.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        }
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "WITH valid_orders AS (\n    SELECT o.order_id, o.user_id, o.channel, o.paid_at, o.order_status\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND o.order_status IN ('paid', 'completed')\n),\nfirst_orders AS (\n    SELECT vo.user_id, vo.channel, vo.paid_at AS first_paid_at, vo.order_id AS first_order_id\n    FROM valid_orders vo\n    WHERE NOT EXISTS (\n        SELECT 1 FROM valid_orders vo2\n        WHERE vo2.user_id = vo.user_id\n          AND (vo2.paid_at < vo.paid_at OR (vo2.paid_at = vo.paid_at AND vo2.order_id < vo.order_id))\n    )\n),\nnew_customers AS (\n    SELECT fo.user_id, fo.channel, fo.first_paid_at, fo.first_order_id\n    FROM first_orders fo\n    WHERE fo.first_paid_at >= '2026-07-01T00:00:00+08:00'\n      AND fo.first_paid_at <= '2026-09-30T23:59:59+08:00'\n      AND DATE(fo.first_paid_at, '+30 days') <= '2026-10-31'\n),\nrepurchasers AS (\n    SELECT nc.user_id, nc.channel\n    FROM new_customers nc\n    WHERE EXISTS (\n        SELECT 1 FROM valid_orders vo\n        WHERE vo.user_id = nc.user_id\n          AND vo.order_id != nc.first_order_id\n          AND vo.paid_at > nc.first_paid_at\n          AND vo.paid_at <= DATETIME(nc.first_paid_at, '+30 days')\n    )\n)\nSELECT nc.channel,\n       COUNT(DISTINCT nc.user_id) AS total_new_customers,\n       COUNT(DISTINCT r.user_id) AS repurchasers_count,\n       CAST(COUNT(DISTINCT r.user_id) AS REAL) / COUNT(DISTINCT nc.user_id) AS repurchase_rate\nFROM new_customers nc\nLEFT JOIN repurchasers r ON nc.user_id = r.user_id\nGROUP BY nc.channel\nORDER BY repurchase_rate DESC\nLIMIT 3;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": false,
+          "prompt_tokens": 18725,
+          "completion_tokens": 2101,
+          "elapsed_s": 32.08806020001066,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "WITH valid_orders AS (\n    SELECT o.order_id, o.user_id, o.channel, o.paid_at, o.order_status, o.paid_amount\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND o.order_status IN ('completed', 'paid')\n      AND o.paid_at IS NOT NULL\n      -- Exclude orders that were fully refunded\n      AND NOT EXISTS (\n          SELECT 1 FROM refunds r\n          WHERE r.order_id = o.order_id\n            AND r.refund_status = 'approved'\n            AND r.refund_amount >= o.paid_amount\n      )\n),\n-- Find each user's first valid payment\nfirst_orders AS (\n    SELECT user_id, MIN(paid_at) AS first_paid_at\n    FROM valid_orders\n    GROUP BY user_id\n),\n-- Filter to Q3 2026 new customers (first payment in Q3) and get their first order channel\nq3_new_customers AS (\n    SELECT fo.user_id, fo.first_paid_at, vo.channel AS first_channel\n    FROM first_orders fo\n    JOIN valid_orders vo ON fo.user_id = vo.user_id AND fo.first_paid_at = vo.paid_at\n    WHERE fo.first_paid_at >= '2026-07-01'\n      AND fo.first_paid_at < '2026-10-01'\n),\n-- Check repurchase within 30 days\nrepurchases AS (\n    SELECT qnc.user_id, qnc.first_channel,\n           EXISTS (\n               SELECT 1 FROM valid_orders vo2\n               WHERE vo2.user_id = qnc.user_id\n                 AND vo2.paid_at > qnc.first_paid_at\n                 AND vo2.paid_at <= datetime(qnc.first_paid_at, '+30 days')\n           ) AS has_repurchase\n    FROM q3_new_customers qnc\n)\nSELECT first_channel AS channel,\n       COUNT(*) AS total_new_customers,\n       SUM(CASE WHEN has_repurchase THEN 1 ELSE 0 END) AS repurchased_count,\n       ROUND(1.0 * SUM(CASE WHEN has_repurchase THEN 1 ELSE 0 END) / COUNT(*), 4) AS repurchase_rate\nFROM repurchases\nGROUP BY first_channel\nORDER BY repurchase_rate DESC\nLIMIT 3;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 20461,
+          "completion_tokens": 1917,
+          "elapsed_s": 29.793705199990654,
+          "timed_out": false,
+          "group_id": 2,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "WITH valid_orders AS (\n    SELECT o.order_id, o.user_id, o.channel, o.paid_at, o.order_status\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND o.order_status IN ('completed', 'paid', 'shipped')\n),\nfirst_orders AS (\n    SELECT vo.user_id, vo.channel, vo.paid_at, vo.order_id,\n           ROW_NUMBER() OVER (PARTITION BY vo.user_id ORDER BY vo.paid_at, vo.order_id) as rn\n    FROM valid_orders vo\n),\nnew_customers AS (\n    SELECT fo.user_id, fo.channel, fo.paid_at, fo.order_id\n    FROM first_orders fo\n    WHERE fo.rn = 1\n      AND fo.paid_at >= '2026-07-01'\n      AND fo.paid_at < '2026-10-01'\n      AND DATE(fo.paid_at, '+30 days') <= '2026-10-31'\n),\nrepurchases AS (\n    SELECT nc.user_id, nc.channel,\n           EXISTS (\n               SELECT 1 FROM valid_orders vo2\n               WHERE vo2.user_id = nc.user_id\n                 AND (vo2.paid_at > nc.paid_at OR (vo2.paid_at = nc.paid_at AND vo2.order_id > nc.order_id))\n                 AND vo2.paid_at <= DATE(nc.paid_at, '+30 days')\n           ) as repurchased\n    FROM new_customers nc\n)\nSELECT channel\nFROM repurchases\nGROUP BY channel\nORDER BY SUM(CASE WHEN repurchased THEN 1.0 ELSE 0 END) / COUNT(*) DESC\nLIMIT 3;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 20245,
+          "completion_tokens": 1723,
+          "elapsed_s": 27.476884300005622,
+          "timed_out": false,
+          "group_id": 3,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "WITH first_orders AS (\n    -- Find the first valid paid order for each user\n    SELECT \n        o.user_id,\n        o.order_id,\n        o.channel,\n        o.paid_at,\n        ROW_NUMBER() OVER (PARTITION BY o.user_id ORDER BY o.paid_at, o.order_id) as rn\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND o.order_status IN ('completed', 'paid', 'shipped')\n      AND o.paid_at IS NOT NULL\n),\nnew_customers AS (\n    -- Filter to Q3 2026 new customers (first order in July-Sept 2026)\n    -- and ensure complete 30-day observation window (first order + 30 days <= 2026-10-31)\n    SELECT \n        fo.user_id,\n        fo.channel,\n        fo.paid_at as first_paid_at\n    FROM first_orders fo\n    WHERE fo.rn = 1\n      AND fo.paid_at >= '2026-07-01'\n      AND fo.paid_at < '2026-10-01'  -- So that first_paid_at + 30 days <= 2026-10-31\n),\nrepurchasers AS (\n    -- Find users who made at least one additional payment within 30 days of their first order\n    SELECT DISTINCT nc.user_id\n    FROM new_customers nc\n    WHERE EXISTS (\n        SELECT 1\n        FROM orders o2\n        WHERE o2.user_id = nc.user_id\n          AND o2.order_status IN ('completed', 'paid', 'shipped')\n          AND o2.paid_at > nc.first_paid_at\n          AND o2.paid_at <= datetime(nc.first_paid_at, '+30 days')\n    )\n)\nSELECT \n    nc.channel,\n    COUNT(DISTINCT nc.user_id) as total_new_users,\n    COUNT(DISTINCT r.user_id) as repurchasing_users,\n    CAST(COUNT(DISTINCT r.user_id) AS REAL) / COUNT(DISTINCT nc.user_id) as repurchase_rate\nFROM new_customers nc\nLEFT JOIN repurchasers r ON nc.user_id = r.user_id\nGROUP BY nc.channel\nORDER BY repurchase_rate DESC\nLIMIT 3;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 21216,
+          "completion_tokens": 1633,
+          "elapsed_s": 26.330440700025065,
+          "timed_out": false,
+          "group_id": 4,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "WITH \nvalid_orders AS (\n    SELECT o.order_id, o.user_id, o.channel, o.paid_at, o.order_status\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND o.order_status IN ('paid', 'completed', 'shipped')\n      AND o.paid_at IS NOT NULL\n      AND o.order_id NOT IN (\n          SELECT r.order_id FROM refunds r WHERE r.refund_status = 'approved'\n      )\n),\nfirst_orders AS (\n    SELECT vo.user_id, vo.channel, vo.paid_at AS first_paid_at,\n           ROW_NUMBER() OVER (PARTITION BY vo.user_id ORDER BY vo.paid_at, vo.order_id) as rn\n    FROM valid_orders vo\n),\nq3_new_customers AS (\n    SELECT fo.user_id, fo.channel, fo.first_paid_at\n    FROM first_orders fo\n    WHERE fo.rn = 1\n      AND fo.first_paid_at >= '2026-07-01T00:00:00+08:00'\n      AND fo.first_paid_at < '2026-10-01T00:00:00+08:00'\n),\nrepurchases AS (\n    SELECT qnc.user_id, qnc.channel, qnc.first_paid_at,\n           EXISTS (\n               SELECT 1 FROM valid_orders vo2\n               WHERE vo2.user_id = qnc.user_id\n                 AND vo2.paid_at > qnc.first_paid_at\n                 AND vo2.paid_at <= datetime(qnc.first_paid_at, '+30 days')\n           ) as has_repurchase\n    FROM q3_new_customers qnc\n)\nSELECT channel,\n       COUNT(*) as total_new_customers,\n       SUM(CASE WHEN has_repurchase THEN 1 ELSE 0 END) as repurchased_count,\n       ROUND(CAST(SUM(CASE WHEN has_repurchase THEN 1 ELSE 0 END) AS REAL) / COUNT(*), 4) as repurchase_rate\nFROM repurchases\nGROUP BY channel\nORDER BY repurchase_rate DESC\nLIMIT 3;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 21572,
+          "completion_tokens": 2533,
+          "elapsed_s": 36.42892150001717,
+          "timed_out": false,
+          "group_id": 5,
+          "support": 1,
+          "empty": false
+        }
+      ],
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1
+          ],
+          "support": 1,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "channel",
+            "total_new_customers",
+            "repurchasers_count",
+            "repurchase_rate"
+          ],
+          "rows": [
+            [
+              "自营商城",
+              54,
+              36,
+              0.6666666666666666
+            ],
+            [
+              "直播",
+              50,
+              31,
+              0.62
+            ],
+            [
+              "小程序",
+              37,
+              17,
+              0.4594594594594595
+            ]
+          ],
+          "row_count": 3
+        },
+        {
+          "id": 2,
+          "samples": [
+            2
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "channel",
+            "total_new_customers",
+            "repurchased_count",
+            "repurchase_rate"
+          ],
+          "rows": [
+            [
+              "自营商城",
+              55,
+              36,
+              0.6545
+            ],
+            [
+              "直播",
+              51,
+              31,
+              0.6078
+            ],
+            [
+              "小程序",
+              38,
+              18,
+              0.4737
+            ]
+          ],
+          "row_count": 3
+        },
+        {
+          "id": 3,
+          "samples": [
+            3
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "channel"
+          ],
+          "rows": [
+            [
+              "直播"
+            ],
+            [
+              "小程序"
+            ],
+            [
+              "自营商城"
+            ]
+          ],
+          "row_count": 3
+        },
+        {
+          "id": 4,
+          "samples": [
+            4
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "channel",
+            "total_new_users",
+            "repurchasing_users",
+            "repurchase_rate"
+          ],
+          "rows": [
+            [
+              "直播",
+              51,
+              35,
+              0.6862745098039216
+            ],
+            [
+              "小程序",
+              41,
+              27,
+              0.6585365853658537
+            ],
+            [
+              "自营商城",
+              65,
+              41,
+              0.6307692307692307
+            ]
+          ],
+          "row_count": 3
+        },
+        {
+          "id": 5,
+          "samples": [
+            5
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "channel",
+            "total_new_customers",
+            "repurchased_count",
+            "repurchase_rate"
+          ],
+          "rows": [
+            [
+              "直播",
+              46,
+              33,
+              0.7174
+            ],
+            [
+              "小程序",
+              34,
+              21,
+              0.6176
+            ],
+            [
+              "自营商城",
+              58,
+              34,
+              0.5862
+            ]
+          ],
+          "row_count": 3
+        }
+      ],
+      "consistency": {
+        "support": 1,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "needs_review",
+      "reasons": [
+        "5 次采样中，胜出组有 1 次结果一致"
+      ],
+      "trace_id": "75e0468aae994510bcc18836c323d90d",
+      "question": "2026年第三季度新客30天复购率最高的三个渠道是哪些？",
+      "db_id": "cn_ecommerce",
+      "sql": "WITH valid_orders AS (\n    SELECT o.order_id, o.user_id, o.channel, o.paid_at, o.order_status\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n      AND o.order_status IN ('paid', 'completed')\n),\nfirst_orders AS (\n    SELECT vo.user_id, vo.channel, vo.paid_at AS first_paid_at, vo.order_id AS first_order_id\n    FROM valid_orders vo\n    WHERE NOT EXISTS (\n        SELECT 1 FROM valid_orders vo2\n        WHERE vo2.user_id = vo.user_id\n          AND (vo2.paid_at < vo.paid_at OR (vo2.paid_at = vo.paid_at AND vo2.order_id < vo.order_id))\n    )\n),\nnew_customers AS (\n    SELECT fo.user_id, fo.channel, fo.first_paid_at, fo.first_order_id\n    FROM first_orders fo\n    WHERE fo.first_paid_at >= '2026-07-01T00:00:00+08:00'\n      AND fo.first_paid_at <= '2026-09-30T23:59:59+08:00'\n      AND DATE(fo.first_paid_at, '+30 days') <= '2026-10-31'\n),\nrepurchasers AS (\n    SELECT nc.user_id, nc.channel\n    FROM new_customers nc\n    WHERE EXISTS (\n        SELECT 1 FROM valid_orders vo\n        WHERE vo.user_id = nc.user_id\n          AND vo.order_id != nc.first_order_id\n          AND vo.paid_at > nc.first_paid_at\n          AND vo.paid_at <= DATETIME(nc.first_paid_at, '+30 days')\n    )\n)\nSELECT nc.channel,\n       COUNT(DISTINCT nc.user_id) AS total_new_customers,\n       COUNT(DISTINCT r.user_id) AS repurchasers_count,\n       CAST(COUNT(DISTINCT r.user_id) AS REAL) / COUNT(DISTINCT nc.user_id) AS repurchase_rate\nFROM new_customers nc\nLEFT JOIN repurchasers r ON nc.user_id = r.user_id\nGROUP BY nc.channel\nORDER BY repurchase_rate DESC\nLIMIT 3;",
+      "guard_hits": 0,
+      "prompt_tokens": 102219,
+      "completion_tokens": 9907,
+      "elapsed_s": 36.511552300013136,
+      "columns": [
+        "channel",
+        "total_new_customers",
+        "repurchasers_count",
+        "repurchase_rate"
+      ],
+      "rows": [
+        [
+          "自营商城",
+          54,
+          36,
+          0.6666666666666666
+        ],
+        [
+          "直播",
+          50,
+          31,
+          0.62
+        ],
+        [
+          "小程序",
+          37,
+          17,
+          0.4594594594594595
+        ]
+      ],
+      "row_count": 3,
+      "metric_context": {
+        "status": "matched",
+        "version": "2026.11",
+        "matched": [
+          {
+            "id": "new_customer_repeat_rate",
+            "name": "新客 30 天复购率",
+            "category": "运营口径",
+            "definition": "新客是库中首笔有效支付发生在统计期的用户，按首单渠道分组。在首单之后 30 天内有至少一笔新的有效支付（不限渠道）即为复购，只统计具有完整观察窗的首单用户。",
+            "sql_hint": "先按用户在全账期用 paid_at、order_id 排出首笔支付，再过滤首单归期及完整 30 天窗（账期截至 2026-10-31 日末）；后续订单按 (paid_at, order_id) 排在首单后，支付时间不晚于首单加 30 天。用 EXISTS 按用户计数，分子除以分母。",
+            "tables": [
+              "orders",
+              "users"
+            ],
+            "time_basis": "首单支付时间及之后 30 天（北京时间）",
+            "term": "新客30天复购率"
+          }
+        ],
+        "candidates": [],
+        "rules": [
+          "默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。"
+        ],
+        "evidence": "业务口径（合成电商示例口径，版本 2026.11）\n默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。\n[运营口径] 新客 30 天复购率（命中词：新客30天复购率）\n定义：新客是库中首笔有效支付发生在统计期的用户，按首单渠道分组。在首单之后 30 天内有至少一笔新的有效支付（不限渠道）即为复购，只统计具有完整观察窗的首单用户。\nSQL 约束：先按用户在全账期用 paid_at、order_id 排出首笔支付，再过滤首单归期及完整 30 天窗（账期截至 2026-10-31 日末）；后续订单按 (paid_at, order_id) 排在首单后，支付时间不晚于首单加 30 天。用 EXISTS 按用户计数，分子除以分母。",
+        "conflicts": [],
+        "coverage": {
+          "start": "2026-07-01",
+          "end": "2026-10-31"
+        },
+        "out_of_range": []
+      },
+      "id": "business-5",
+      "label": "新客复购率 · 分歧转人工"
+    },
+    {
+      "timeline": [
+        {
+          "sample": 1,
+          "step": 1,
+          "tool": "list_tables",
+          "arguments": "{}",
+          "result": "{\"tables\": [\"order_items\", \"orders\", \"products\", \"refunds\", \"users\"], \"remaining_steps\": 7}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 2,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"products\"}",
+          "result": "{\"table\": \"products\", \"columns\": [{\"name\": \"product_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"product_name\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"category\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"list_price\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"is_active\", \"type\": \"INTEGER\", \"primary_key_position\": 0}], \"foreign_keys\": [], \"remaining_steps\": 6}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 3,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"order_items\"}",
+          "result": "{\"table\": \"order_items\", \"columns\": [{\"name\": \"item_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"order_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"product_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"quantity\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"unit_price\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"item_amount\", \"type\": \"INTEGER\", \"primary_key_position\": 0}], \"foreign_keys\": [{\"id\": 0, \"position\": 0, \"column\": \"product_id\", \"table\": \"products\", \"target_column\": \"pro…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 4,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"orders\"}",
+          "result": "{\"table\": \"orders\", \"columns\": [{\"name\": \"order_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"user_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"channel\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"order_status\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"created_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"paid_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"goods_amount\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"shipping_fee\", \"type\": \"INTEGER\", \"primary_key_…",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 5,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"refunds\"}",
+          "result": "{\"table\": \"refunds\", \"columns\": [{\"name\": \"refund_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"order_id\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"refund_status\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"refund_amount\", \"type\": \"INTEGER\", \"primary_key_position\": 0}, {\"name\": \"refunded_at\", \"type\": \"TEXT\", \"primary_key_position\": 0}], \"foreign_keys\": [{\"id\": 0, \"position\": 0, \"column\": \"order_id\", \"table\": \"orders\", \"target_column\": \"order_id\"}], \"remaining_steps\": 3}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 6,
+          "tool": "describe_table",
+          "arguments": "{\"table\": \"users\"}",
+          "result": "{\"table\": \"users\", \"columns\": [{\"name\": \"user_id\", \"type\": \"INTEGER\", \"primary_key_position\": 1}, {\"name\": \"register_time\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"province\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"region\", \"type\": \"TEXT\", \"primary_key_position\": 0}, {\"name\": \"is_internal_test\", \"type\": \"INTEGER\", \"primary_key_position\": 0}], \"foreign_keys\": [], \"remaining_steps\": 2, \"step_instruction\": \"You must call submit_sql within the remaining two steps. Submit now if you already have a candidate.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 7,
+          "tool": "search_values",
+          "arguments": "{\"table\": \"orders\", \"column\": \"order_status\", \"keyword\": \"\"}",
+          "result": "{\"remaining_steps\": 1, \"step_instruction\": \"Use your final step to call submit_sql with your best query.\"}",
+          "guard_hit": false,
+          "forced_submit": false
+        },
+        {
+          "sample": 1,
+          "step": 8,
+          "tool": "submit_sql",
+          "arguments": "{\"sql\": \"WITH valid_orders AS (\\n    SELECT o.order_id\\n    FROM orders o\\n    JOIN users u ON o.user_id = u.user_id\\n    WHERE u.is_internal_test = 0\\n),\\nproduct_sales AS (\\n    SELECT \\n        oi.product_id,\\n        p.product_name,\\n        SUM(oi.quantity) AS total_quantity,\\n        SUM(oi.item_amount) AS total_revenue\\n    FROM order_items oi\\n    JOIN valid_orders vo ON oi.order_id = vo.order_id\\n    JOIN products p ON oi.product_id = p.product_id\\n    GROUP BY oi.pr…",
+          "result": "{\"columns\": [\"product_name\", \"total_quantity\", \"total_revenue\", \"total_refund_amount\"], \"row_count\": 5, \"remaining_steps\": 0}",
+          "guard_hit": false,
+          "forced_submit": true
+        }
+      ],
+      "samples": [
+        {
+          "sample": 1,
+          "sql": "WITH valid_orders AS (\n    SELECT o.order_id\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n),\nproduct_sales AS (\n    SELECT \n        oi.product_id,\n        p.product_name,\n        SUM(oi.quantity) AS total_quantity,\n        SUM(oi.item_amount) AS total_revenue\n    FROM order_items oi\n    JOIN valid_orders vo ON oi.order_id = vo.order_id\n    JOIN products p ON oi.product_id = p.product_id\n    GROUP BY oi.product_id, p.product_name\n),\nproduct_refunds AS (\n    SELECT \n        oi.product_id,\n        SUM(r.refund_amount) AS total_refund_amount\n    FROM refunds r\n    JOIN valid_orders vo ON r.order_id = vo.order_id\n    JOIN order_items oi ON r.order_id = oi.order_id\n    GROUP BY oi.product_id\n),\nproduct_performance AS (\n    SELECT \n        ps.product_id,\n        ps.product_name,\n        COALESCE(ps.total_quantity, 0) AS total_quantity,\n        COALESCE(ps.total_revenue, 0) AS total_revenue,\n        COALESCE(pr.total_refund_amount, 0) AS total_refund_amount\n    FROM product_sales ps\n    LEFT JOIN product_refunds pr ON ps.product_id = pr.product_id\n)\nSELECT \n    product_name,\n    total_quantity,\n    total_revenue,\n    total_refund_amount\nFROM product_performance\nORDER BY total_revenue ASC, total_quantity ASC\nLIMIT 5;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 17062,
+          "completion_tokens": 655,
+          "elapsed_s": 12.392413900000975,
+          "timed_out": false,
+          "group_id": 1,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 2,
+          "sql": "SELECT p.product_id, p.product_name, SUM(oi.item_amount) as total_revenue\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.order_id\nJOIN users u ON o.user_id = u.user_id\nJOIN products p ON oi.product_id = p.product_id\nWHERE u.is_internal_test = 0\nGROUP BY p.product_id, p.product_name\nORDER BY total_revenue ASC\nLIMIT 5",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 17567,
+          "completion_tokens": 560,
+          "elapsed_s": 11.579209700023057,
+          "timed_out": false,
+          "group_id": 2,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 3,
+          "sql": "SELECT \n    p.product_name,\n    COALESCE(SUM(oi.quantity), 0) AS total_quantity_sold,\n    COALESCE(SUM(oi.item_amount), 0) AS total_revenue\nFROM products p\nLEFT JOIN order_items oi ON p.product_id = oi.product_id\nLEFT JOIN orders o ON oi.order_id = o.order_id\nLEFT JOIN users u ON o.user_id = u.user_id\nWHERE u.is_internal_test = 0 OR u.is_internal_test IS NULL\nGROUP BY p.product_id, p.product_name\nORDER BY total_quantity_sold ASC, total_revenue ASC\nLIMIT 5;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 17081,
+          "completion_tokens": 459,
+          "elapsed_s": 10.190106099995319,
+          "timed_out": false,
+          "group_id": 3,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 4,
+          "sql": "SELECT \n    p.product_id,\n    p.product_name,\n    COALESCE(SUM(oi.item_amount), 0) AS total_revenue,\n    COALESCE(SUM(oi.quantity), 0) AS total_quantity\nFROM products p\nLEFT JOIN order_items oi ON p.product_id = oi.product_id\nLEFT JOIN orders o ON oi.order_id = o.order_id\nLEFT JOIN users u ON o.user_id = u.user_id\nWHERE u.is_internal_test = 0 OR u.user_id IS NULL\nGROUP BY p.product_id, p.product_name\nORDER BY total_revenue ASC, total_quantity ASC\nLIMIT 5;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 17167,
+          "completion_tokens": 512,
+          "elapsed_s": 11.168777000013506,
+          "timed_out": false,
+          "group_id": 4,
+          "support": 1,
+          "empty": false
+        },
+        {
+          "sample": 5,
+          "sql": "SELECT \n    p.product_name,\n    SUM(oi.item_amount) AS total_sales\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.order_id\nJOIN users u ON o.user_id = u.user_id\nJOIN products p ON oi.product_id = p.product_id\nWHERE u.is_internal_test = 0\n  AND o.order_status IN ('completed', 'paid', 'shipped')\nGROUP BY p.product_id, p.product_name\nORDER BY total_sales ASC\nLIMIT 5;",
+          "valid": true,
+          "step_limit": false,
+          "guard_hits": 0,
+          "forced_submit": true,
+          "prompt_tokens": 17136,
+          "completion_tokens": 500,
+          "elapsed_s": 10.830931800010148,
+          "timed_out": false,
+          "group_id": 5,
+          "support": 1,
+          "empty": false
+        }
+      ],
+      "selected_sample": 1,
+      "groups": [
+        {
+          "id": 1,
+          "samples": [
+            1
+          ],
+          "support": 1,
+          "winner": true,
+          "empty": false,
+          "columns": [
+            "product_name",
+            "total_quantity",
+            "total_revenue",
+            "total_refund_amount"
+          ],
+          "rows": [
+            [
+              "食品商品36",
+              91,
+              199290,
+              116207
+            ],
+            [
+              "数码商品28",
+              105,
+              303450,
+              313905
+            ],
+            [
+              "家居商品07",
+              142,
+              361090,
+              206609
+            ],
+            [
+              "数码商品08",
+              148,
+              368520,
+              342732
+            ],
+            [
+              "食品商品31",
+              113,
+              394370,
+              251653
+            ]
+          ],
+          "row_count": 5
+        },
+        {
+          "id": 2,
+          "samples": [
+            2
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "product_id",
+            "product_name",
+            "total_revenue"
+          ],
+          "rows": [
+            [
+              36,
+              "食品商品36",
+              199290
+            ],
+            [
+              28,
+              "数码商品28",
+              303450
+            ],
+            [
+              7,
+              "家居商品07",
+              361090
+            ],
+            [
+              8,
+              "数码商品08",
+              368520
+            ],
+            [
+              31,
+              "食品商品31",
+              394370
+            ]
+          ],
+          "row_count": 5
+        },
+        {
+          "id": 3,
+          "samples": [
+            3
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "product_name",
+            "total_quantity_sold",
+            "total_revenue"
+          ],
+          "rows": [
+            [
+              "运动商品35",
+              86,
+              2226540
+            ],
+            [
+              "食品商品36",
+              91,
+              199290
+            ],
+            [
+              "美妆商品34",
+              94,
+              1014260
+            ],
+            [
+              "家居商品37",
+              99,
+              771210
+            ],
+            [
+              "家居商品12",
+              99,
+              1652310
+            ]
+          ],
+          "row_count": 5
+        },
+        {
+          "id": 4,
+          "samples": [
+            4
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "product_id",
+            "product_name",
+            "total_revenue",
+            "total_quantity"
+          ],
+          "rows": [
+            [
+              36,
+              "食品商品36",
+              199290,
+              91
+            ],
+            [
+              28,
+              "数码商品28",
+              303450,
+              105
+            ],
+            [
+              7,
+              "家居商品07",
+              361090,
+              142
+            ],
+            [
+              8,
+              "数码商品08",
+              368520,
+              148
+            ],
+            [
+              31,
+              "食品商品31",
+              394370,
+              113
+            ]
+          ],
+          "row_count": 5
+        },
+        {
+          "id": 5,
+          "samples": [
+            5
+          ],
+          "support": 1,
+          "winner": false,
+          "empty": false,
+          "columns": [
+            "product_name",
+            "total_sales"
+          ],
+          "rows": [
+            [
+              "食品商品36",
+              170820
+            ],
+            [
+              "数码商品28",
+              271660
+            ],
+            [
+              "家居商品07",
+              308800
+            ],
+            [
+              "数码商品08",
+              338640
+            ],
+            [
+              "美妆商品04",
+              352890
+            ]
+          ],
+          "row_count": 5
+        }
+      ],
+      "consistency": {
+        "support": 1,
+        "valid": 5,
+        "total": 5
+      },
+      "decision": "needs_review",
+      "reasons": [
+        "5 次采样中，胜出组有 1 次结果一致"
+      ],
+      "trace_id": "20dad37f3b514ea6b22061ef8fe157e8",
+      "question": "最近表现最差的5款商品是哪些？",
+      "db_id": "cn_ecommerce",
+      "sql": "WITH valid_orders AS (\n    SELECT o.order_id\n    FROM orders o\n    JOIN users u ON o.user_id = u.user_id\n    WHERE u.is_internal_test = 0\n),\nproduct_sales AS (\n    SELECT \n        oi.product_id,\n        p.product_name,\n        SUM(oi.quantity) AS total_quantity,\n        SUM(oi.item_amount) AS total_revenue\n    FROM order_items oi\n    JOIN valid_orders vo ON oi.order_id = vo.order_id\n    JOIN products p ON oi.product_id = p.product_id\n    GROUP BY oi.product_id, p.product_name\n),\nproduct_refunds AS (\n    SELECT \n        oi.product_id,\n        SUM(r.refund_amount) AS total_refund_amount\n    FROM refunds r\n    JOIN valid_orders vo ON r.order_id = vo.order_id\n    JOIN order_items oi ON r.order_id = oi.order_id\n    GROUP BY oi.product_id\n),\nproduct_performance AS (\n    SELECT \n        ps.product_id,\n        ps.product_name,\n        COALESCE(ps.total_quantity, 0) AS total_quantity,\n        COALESCE(ps.total_revenue, 0) AS total_revenue,\n        COALESCE(pr.total_refund_amount, 0) AS total_refund_amount\n    FROM product_sales ps\n    LEFT JOIN product_refunds pr ON ps.product_id = pr.product_id\n)\nSELECT \n    product_name,\n    total_quantity,\n    total_revenue,\n    total_refund_amount\nFROM product_performance\nORDER BY total_revenue ASC, total_quantity ASC\nLIMIT 5;",
+      "guard_hits": 0,
+      "prompt_tokens": 86013,
+      "completion_tokens": 2686,
+      "elapsed_s": 12.399099500005832,
+      "columns": [
+        "product_name",
+        "total_quantity",
+        "total_revenue",
+        "total_refund_amount"
+      ],
+      "rows": [
+        [
+          "食品商品36",
+          91,
+          199290,
+          116207
+        ],
+        [
+          "数码商品28",
+          105,
+          303450,
+          313905
+        ],
+        [
+          "家居商品07",
+          142,
+          361090,
+          206609
+        ],
+        [
+          "数码商品08",
+          148,
+          368520,
+          342732
+        ],
+        [
+          "食品商品31",
+          113,
+          394370,
+          251653
+        ]
+      ],
+      "row_count": 5,
+      "metric_context": {
+        "status": "none",
+        "version": "2026.11",
+        "matched": [],
+        "candidates": [],
+        "rules": [
+          "默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。"
+        ],
+        "evidence": "业务口径（合成电商示例口径，版本 2026.11）\n默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。",
+        "conflicts": [],
+        "coverage": {
+          "start": "2026-07-01",
+          "end": "2026-10-31"
+        },
+        "out_of_range": []
+      },
+      "id": "business-6",
+      "label": "商品表现 · 未命中口径"
+    },
+    {
+      "decision": "needs_review",
+      "reasons": [
+        "所问时间“2026年11月”超出当前数据范围（2026-07-01 至 2026-10-31），数据可能尚未同步，已暂停查库。"
+      ],
+      "trace_id": "c3d8a210f45d46ae8fb3a33c6df5c3e2",
+      "question": "2026年11月直播渠道的净销售额是多少？",
+      "db_id": "cn_ecommerce",
+      "sql": null,
+      "elapsed_s": 1.659998088143766e-05,
+      "columns": [],
+      "rows": [],
+      "row_count": null,
+      "metric_context": {
+        "status": "matched",
+        "version": "2026.11",
+        "matched": [
+          {
+            "id": "net_sales",
+            "name": "净销售额",
+            "category": "财务口径",
+            "definition": "按本期支付的实付金额减去运费，再减本期已批准退款金额。支付按支付时间、退款按退款时间分别归期，退款归到原订单渠道。",
+            "sql_hint": "分别按 orders.paid_at 汇总 paid_amount - shipping_fee、按 refunds.refunded_at 汇总 approved 的 refund_amount，再用 UNION ALL 合并有贡献的渠道，保留只有退款的渠道；两边均应用账号规则。金额为整数分，展示时转为元。无支付且无退款时不补零行。",
+            "tables": [
+              "orders",
+              "refunds",
+              "users"
+            ],
+            "time_basis": "orders.paid_at 和 refunds.refunded_at 各自归期（北京时间）",
+            "term": "净销售额"
+          }
+        ],
+        "candidates": [],
+        "rules": [
+          "默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。"
+        ],
+        "evidence": "业务口径（合成电商示例口径，版本 2026.11）\n默认剔除内部测试账号，涉及订单或退款时按订单关联 users 并应用 users.is_internal_test = 0。\n[财务口径] 净销售额（命中词：净销售额）\n定义：按本期支付的实付金额减去运费，再减本期已批准退款金额。支付按支付时间、退款按退款时间分别归期，退款归到原订单渠道。\nSQL 约束：分别按 orders.paid_at 汇总 paid_amount - shipping_fee、按 refunds.refunded_at 汇总 approved 的 refund_amount，再用 UNION ALL 合并有贡献的渠道，保留只有退款的渠道；两边均应用账号规则。金额为整数分，展示时转为元。无支付且无退款时不补零行。",
+        "conflicts": [],
+        "coverage": {
+          "start": "2026-07-01",
+          "end": "2026-10-31"
+        },
+        "out_of_range": [
+          "2026年11月"
+        ]
+      },
+      "consistency": {
+        "support": 0,
+        "valid": 0,
+        "total": 0
+      },
+      "id": "business-7",
+      "label": "11月净销售 · 超期暂停"
+    }
+  ]
+}
