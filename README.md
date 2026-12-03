@@ -4,7 +4,9 @@
 
 **[在线演示](https://lazy0622.github.io/querywitness/)** · [实验细节与复现](docs/experiments.md) · [公开结果摘要](docs/results/README.md)
 
-![问数演示台](docs/screenshot.png)
+![问数演示台：净销售额问题 5 次采样只有 3 票一致，转人工复核](docs/screenshot.png)
+
+**一分钟核查**：[口径对齐后直接返回](https://lazy0622.github.io/querywitness/#business-1) · [采样分歧转人工](https://lazy0622.github.io/querywitness/#business-2) · [“销售额”歧义，生成前暂停](https://lazy0622.github.io/querywitness/#business-3) · [5 票全一致但答错的反例](https://lazy0622.github.io/querywitness/#59)。中文业务场景用合成电商库演示流程，不报准确率；量化结果只来自 BIRD。
 
 ## 效果
 
@@ -20,6 +22,15 @@ BIRD Mini-Dev 500 题（SQLite，challenging 占 460 题），同一本地模型
 - 步数预算控制让撞上限的题从 127 降到 20；原来撞上限的 127 题里，47 题由错转对、4 题由对转错。单次运行整体 85 题由错转对、48 题由对转错，双侧精确 McNemar p = 0.0017。
 - 投票相对同配置单次运行 56 题由错转对、29 题由对转错，p = 0.0045。
 - 一致性作为置信度：AUC 0.68。5 票中至少 4 票结果相同才自动放行，41% 的题转人工，自动放行的题准确率 62.7%。
+- 放行门槛可调：门槛越高，自动放行越少、放行题越准。下图由 `python scripts/vote_threshold.py` 从 500 题的逐题结果重算。
+
+  ![放行门槛取舍](docs/results/vote_threshold.svg)
+
+  | 放行门槛 | 自动放行 | 放行题准确率 |
+  | --- | ---: | ---: |
+  | ≥3/5 票一致 | 399 题（79.8%） | 56.9% |
+  | ≥4/5 票一致（问数台默认） | 295 题（59.0%） | 62.7% |
+  | 5/5 票一致 | 203 题（40.6%） | 66.0% |
 - 早停：结果一旦锁定就停止采样，离线回放省 27% 样本、26% token，500 题的最终答案全部不变。
 
 ## 设计
