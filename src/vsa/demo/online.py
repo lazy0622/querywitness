@@ -1,5 +1,6 @@
 """Run the final five-sample agent configuration against local SQLite."""
 
+import asyncio
 import json
 import os
 import sqlite3
@@ -7,17 +8,20 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
+from threading import Event
 from time import perf_counter
 from uuid import uuid4
 
 import openai
+from anyio import CancelScope
 
 from .. import agent, baseline, cascade
 from ..data import QUERY_TIMEOUT, RESULT_TOO_LARGE, Question, ResultTooLarge, db_path
-from ..evaluate import DEFAULT_TEMPERATURE, SAMPLING, VLLM_SAMPLING
-from ..glossary import GlossaryError, match_glossary
+from ..evaluate import DEFAULT_TEMPERATURE, SAMPLING, VLLM_SAMPLING, _vote
+from ..glossary import MAX_METRICS, GlossaryError, match_glossary
+from ..steplimit_offline import _earliest_lock
 from .core import (
-    ROOT, SAMPLE_COUNT, decision, execute, outcome_events, preview_fields, sample_record, timeline, vote,
+    ROOT, SAMPLE_COUNT, decision, execute, outcome_events, preview_fields, required_support, sample_record, timeline, vote,
 )
 
 RESULT_LIMITS = (10_000, 8 * 1024 * 1024)
@@ -95,7 +99,31 @@ def vote_key(rows):
     return frozenset(rows)
 
 
-def run_sample(model, question, path, seed, number, business=False):
+class SampleCancelled(Exception):
+    pass
+
+
+class CancellableModel:
+    def __init__(self, model, stop):
+        self.model = model
+        self.stop = stop
+
+    def complete(self, *args, **kwargs):
+        check_cancelled(self.stop)
+        reply = self.model.complete(*args, **kwargs)
+        check_cancelled(self.stop)
+        return reply
+
+
+def check_cancelled(stop):
+    if stop is not None and stop.is_set():
+        raise SampleCancelled
+
+
+def run_sample(model, question, path, seed, number, business=False, *, stop=None):
+    check_cancelled(stop)
+    if stop is not None:
+        model = CancellableModel(model, stop)
     started = perf_counter()
     generation = agent.generate(
         model, question, path, sampling={
@@ -103,6 +131,7 @@ def run_sample(model, question, path, seed, number, business=False):
             "seed": seed + number - 1,
         }, agent_options=OPTIONS,
     )
+    check_cancelled(stop)
     elapsed = perf_counter() - started
     rows = None
     execution_error = (generation.execution or {}).get("error")
@@ -118,6 +147,7 @@ def run_sample(model, question, path, seed, number, business=False):
             too_large = True
         except (sqlite3.Error, ValueError):
             pass
+    check_cancelled(stop)
     sample = sample_record({
         "predicted_sql": generation.sql or None, "vote_valid": rows is not None,
         "step_limit": generation.step_limit, "forced_submit": generation.forced_submit,
@@ -131,17 +161,27 @@ def run_sample(model, question, path, seed, number, business=False):
     return generation, sample, rows, timed_out
 
 
-def ask_events(stack, question, db_id, root, *, path_for=get_path, configure=model_config,
-               connector=connect, config_first=False, raw_steps=False):
+def context_for(db_id, question):
     try:
-        context = match_glossary(db_id, question)
+        return match_glossary(db_id, question)
     except GlossaryError as exc:
         raise AskError("glossary", f"口径配置异常。{exc}") from None
+
+
+def prepare_ask(stack, db_id, root, context, *, path_for, configure, connector, config_first=False):
     config = configure() if context is None and config_first else None
     path = path_for(root, db_id)
     model = None
     if context is None or not context.blocked:
         model = stack.enter_context(connector(config if config is not None else configure()))
+    return model, path
+
+
+def ask_events(stack, question, db_id, root, *, path_for=get_path, configure=model_config,
+               connector=connect, config_first=False, raw_steps=False):
+    context = context_for(db_id, question)
+    model, path = prepare_ask(stack, db_id, root, context, path_for=path_for, configure=configure,
+                              connector=connector, config_first=config_first)
     return online_events(model, question, db_id, path, context, raw_steps=raw_steps)
 
 
@@ -160,16 +200,25 @@ def collect_case(events, *, keep_timeline=False):
     return case
 
 
-def online_events(model, question_text, db_id, path, context=None, *, raw_steps=False):
-    trace_id = uuid4().hex
-    started = perf_counter()
+def context_payload(context, *, include_suggestions=False):
+    payload = asdict(context)
+    if context.over_limit:
+        payload["metric_limit"] = MAX_METRICS
+    if include_suggestions and context.suggestions:
+        payload["suggestions"] = context.suggestions
+    return payload
+
+
+def opening_events(question_text, db_id, trace_id, started, context, *, include_suggestions=False):
     metric_fields = {}
     if context is not None:
-        metric_fields["metric_context"] = asdict(context)
+        metric_fields["metric_context"] = context_payload(context, include_suggestions=include_suggestions)
         yield "metric_context", metric_fields["metric_context"]
         if context.blocked:
             reasons = []
-            if context.status == "conflict":
+            if context.over_limit:
+                reasons.append(f"一次最多支持 {MAX_METRICS} 个指标，请拆成多个问题")
+            elif context.status == "conflict":
                 terms = "、".join(f"『{term}』" for term in context.conflicts)
                 candidates = "和".join(f"「{item['name']}（{item['category']}）」" for item in context.candidates)
                 reasons.append(f"{terms}同时对应{candidates}，已暂停查库，请先确认口径。")
@@ -185,25 +234,24 @@ def online_events(model, question_text, db_id, path, context=None, *, raw_steps=
                 "consistency": {"support": 0, "valid": 0, "total": 0},
             })
             return
-    seed = int(trace_id[:15], 16)
-    question = Question(0, db_id, question_text, context.evidence if context else "", "", "")
-    recorded = []
-    with ThreadPoolExecutor(max_workers=SAMPLE_COUNT) as pool:
-        futures = [pool.submit(run_sample, model, question, path, seed, i, context is not None)
-                   for i in range(1, SAMPLE_COUNT + 1)]
-        for future in as_completed(futures):
-            generation, sample, rows, timed_out = future.result()
-            recorded.append((generation, sample, rows, timed_out))
-            for step in timeline(generation.trace, sample["sample"]):
-                if not raw_steps:
-                    step["arguments"] = step["arguments"][:480]
-                    step["result"] = json.dumps(step["result"], ensure_ascii=False)[:560]
-                yield "step", step
-            yield "sample_done", sample
+
+
+def sample_events(record, raw_steps=False):
+    generation, sample, _, _ = record
+    for step in timeline(generation.trace, sample["sample"]):
+        if not raw_steps:
+            step["arguments"] = step["arguments"][:480]
+            step["result"] = json.dumps(step["result"], ensure_ascii=False)[:560]
+        yield "step", step
+    yield "sample_done", sample
+
+
+def closing_events(recorded, question_text, db_id, trace_id, started, fields, *, stable_reasons=False):
     recorded.sort(key=lambda item: item[1]["sample"])
     generations, samples, results, timeouts = zip(*recorded)
     voting = vote(samples, results)
-    selected = voting["selected_sample"] - 1
+    positions = {sample["sample"]: i for i, sample in enumerate(samples)}
+    selected = positions[voting["selected_sample"]]
     generation = generations[selected]
     if not voting["consistency"]["valid"]:
         if all(timeouts):
@@ -212,7 +260,7 @@ def online_events(model, question_text, db_id, path, context=None, *, raw_steps=
         if all(any(step.get("error") for step in gen.trace) for gen in generations):
             raise AskError("unavailable", "在线模式不可用。vLLM 生成请求失败。")
     for group in voting["groups"]:
-        group.update(preview_fields(generations[group["samples"][0] - 1].execution))
+        group.update(preview_fields(generations[positions[group["samples"][0]]].execution))
     reason = cascade.rule_reason(generation)
     if results[selected] is None:
         if timeouts[selected]:
@@ -225,12 +273,121 @@ def online_events(model, question_text, db_id, path, context=None, *, raw_steps=
         reason = "empty_result"
     guard_hits = sum(sample["guard_hits"] for sample in samples)
     preview = None if reason == "result_too_large" else generation.execution
+    # Routing always uses the planned sample count. The vote event reports observed samples.
+    routing = voting["consistency"] | {"total": SAMPLE_COUNT}
     final = {
         "trace_id": trace_id, "question": question_text, "db_id": db_id,
         "sql": generation.sql or None, "guard_hits": guard_hits,
         **{key: sum(sample[key] for sample in samples) for key in ("prompt_tokens", "completion_tokens")},
         "elapsed_s": perf_counter() - started,
-        **preview_fields(preview), **voting, **metric_fields,
-        **decision(voting["consistency"], reason, guard_hits),
+        **preview_fields(preview), **voting, **fields,
+        **decision(routing, reason, guard_hits, stable_reasons=stable_reasons),
     }
     yield from outcome_events(final)
+
+
+def online_events(model, question_text, db_id, path, context=None, *, raw_steps=False):
+    """Synchronous online path used by the MCP tool."""
+    trace_id = uuid4().hex
+    started = perf_counter()
+    yield from opening_events(question_text, db_id, trace_id, started, context)
+    if context is not None and context.blocked:
+        return
+    seed = int(trace_id[:15], 16)
+    question = Question(0, db_id, question_text, context.evidence if context else "", "", "")
+    recorded = []
+    with ThreadPoolExecutor(max_workers=SAMPLE_COUNT) as pool:
+        futures = [pool.submit(run_sample, model, question, path, seed, i, context is not None)
+                   for i in range(1, SAMPLE_COUNT + 1)]
+        for future in as_completed(futures):
+            result = future.result()
+            recorded.append(result)
+            yield from sample_events(result, raw_steps)
+    fields = {"metric_context": context_payload(context)} if context else {}
+    yield from closing_events(recorded, question_text, db_id, trace_id, started, fields)
+
+
+def winner_locked(completed, total=SAMPLE_COUNT):
+    """Apply the offline lock while preserving Run C's sample-number tie break."""
+    numbers = sorted(completed)
+    results = [completed[number] for number in numbers]
+    selected, support = _vote(results)
+    if not support:
+        return False
+    pending = set(range(1, total + 1)).difference(numbers)
+    # An unfinished lower-numbered sample could still become the winning representative.
+    if pending and min(pending) < numbers[selected]:
+        return False
+    return _earliest_lock(results + [None] * len(pending)) <= len(results)
+
+
+def decision_locked(completed, total=SAMPLE_COUNT):
+    if not winner_locked(completed, total):
+        return False
+    _, support = _vote([completed[number] for number in sorted(completed)])
+    remaining = total - len(completed)
+    required = required_support(total)
+    return support >= required or support + remaining < required
+
+
+def early_stop_enabled():
+    return os.environ.get("VSA_EARLY_STOP", "").lower() in {"1", "true", "yes", "on"}
+
+
+async def online_async_events(pool, model, question_text, db_id, path, context, audit, *,
+                              extra_evidence="", include_suggestions=False):
+    trace_id, started = audit.trace_id, audit.started
+    for event in opening_events(question_text, db_id, trace_id, started, context,
+                                include_suggestions=include_suggestions):
+        yield event
+    if context is not None and context.blocked:
+        return
+    evidence = "\n".join(item for item in (context.evidence if context else "", extra_evidence) if item)
+    question = Question(0, db_id, question_text, evidence, "", "")
+    seed = int(trace_id[:15], 16)
+    early_stop = early_stop_enabled()
+    recorded = []
+    completed = {}
+    queue = asyncio.Queue()
+    futures = []
+    stop = Event()
+
+    def schedule(number):
+        future = pool.submit(run_sample, model, question, path, seed, number, context is not None, stop=stop)
+        wrapped = asyncio.wrap_future(future)
+        wrapped.add_done_callback(queue.put_nowait)
+        futures.append((future, wrapped))
+
+    try:
+        initial = SAMPLE_COUNT // 2 + 1 if early_stop else SAMPLE_COUNT
+        for number in range(1, initial + 1):
+            schedule(number)
+        while len(recorded) < SAMPLE_COUNT:
+            future = await queue.get()
+            result = future.result()
+            number = result[1]["sample"]
+            recorded.append(result)
+            completed[number] = result[2]
+            audit.samples = len(recorded)
+            for event in sample_events(result):
+                yield event
+            if len(recorded) == len(futures) and early_stop:
+                if decision_locked(completed):
+                    audit.early_stop_saved = SAMPLE_COUNT - len(recorded)
+                    break
+                if len(futures) < SAMPLE_COUNT:
+                    schedule(len(futures) + 1)
+    finally:
+        stop.set()
+        for future, _ in futures:
+            future.cancel()
+        # Keep the connection alive until in-progress workers observe cancellation.
+        with CancelScope(shield=True):
+            await asyncio.gather(*(wrapped for _, wrapped in futures), return_exceptions=True)
+    fields = {"metric_context": context_payload(context, include_suggestions=include_suggestions)} if context else {}
+    if early_stop:
+        fields["early_stop_saved"] = audit.early_stop_saved
+    # Early-stop comparisons use reasons determined by the threshold and selected sample.
+    for event in closing_events(recorded, question_text, db_id, trace_id, started, fields,
+                                stable_reasons=early_stop):
+        yield event

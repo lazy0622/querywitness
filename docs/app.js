@@ -3,6 +3,8 @@ const api = document.querySelector('meta[name="vsa-api"]').content;
 const locale = new Intl.NumberFormat("zh-CN");
 let bundle;
 let activeRequest;
+let sessionId;
+let reviewerToken = "";
 let section = "business";
 const businessDb = "cn_ecommerce";
 
@@ -64,7 +66,9 @@ function invalidReason(sample) {
 
 function renderSamples(record) {
   const {consistency, samples, groups} = record;
-  $("sample-caption").textContent = `有效采样 ${consistency.valid}/${consistency.total} · 按 SQL 执行结果归组投票`;
+  $("samples-heading").textContent = samples.length + " 次采样投票";
+  const savings = record.early_stop_saved ? " · 早停节省 " + record.early_stop_saved + " 次采样" : "";
+  $("sample-caption").textContent = `有效采样 ${consistency.valid}/${consistency.total} · 按 SQL 执行结果归组投票${savings}`;
   const rows = groups.map((group) => ({
     label: `结果组 ${group.id}${group.winner ? (group.support > 1 ? " · 胜出" : " · 展示样本") : ""}${group.empty ? " · 空结果" : ""}`,
     support: group.support,
@@ -101,7 +105,7 @@ function renderSamples(record) {
 function renderTimeline(record) {
   const steps = record.timeline.filter((step) => step.sample === record.selected_sample);
   const selection = record.consistency.support ? "展示胜出样本" : "展示首个样本";
-  $("trace-meta").textContent = `${selection}（样本 ${record.selected_sample}）· 5 次采样共触发守卫 ${record.guard_hits} 次`;
+  $("trace-meta").textContent = `${selection}（样本 ${record.selected_sample}）· ${record.samples.length} 次采样共触发守卫 ${record.guard_hits} 次`;
   $("timeline").replaceChildren(...steps.map((step) => {
     const item = node("li", null, step.guard_hit ? "hit" : "");
     const details = node("details");
@@ -125,13 +129,14 @@ function metricDetails(metric) {
   return details;
 }
 
-function renderMetricContext(context) {
+function renderMetricContext(context, record) {
   const card = $("metric-context");
   card.hidden = !context;
   card.replaceChildren();
   if (!context) return;
-  card.className = "metric-context " + (context.out_of_range?.length ? "conflict" : context.status);
-  const title = {matched: "已对齐业务口径", conflict: "口径有歧义，需先确认", none: "未匹配到预置口径"}[context.status];
+  card.className = "metric-context " + (context.metric_limit || context.out_of_range?.length ? "conflict" : context.status);
+  const title = context.metric_limit ? "指标过多，请拆分问题"
+    : {matched: "已对齐业务口径", conflict: "口径有歧义，需先确认", none: "未匹配到预置口径"}[context.status];
   const coverage = context.coverage ? ` · 数据覆盖 ${context.coverage.start} 至 ${context.coverage.end}` : "";
   card.append(node("h3", title), node("p", "口径版本 " + context.version + coverage, "metadata"));
   if (context.out_of_range?.length) {
@@ -143,7 +148,7 @@ function renderMetricContext(context) {
       details.open = index === 0;
       return details;
     }));
-  } else if (context.status === "conflict") {
+  } else if (context.status === "conflict" && !context.metric_limit) {
     const options = node("div", null, "metric-options");
     const links = node("div", null, "metric-links");
     for (const metric of context.candidates) {
@@ -152,6 +157,15 @@ function renderMetricContext(context) {
       const item = node("article");
       item.append(details);
       options.append(item);
+      if (record.online) {
+        const term = context.conflicts.length > 1 ? metric.term + " · " : "";
+        const button = node("button", "选这个口径继续 · " + term + metric.name);
+        button.type = "button";
+        button.disabled = Boolean(record.pending);
+        button.addEventListener("click", () => askOnline(record.question, record.db_id, metric.id));
+        links.append(button);
+        continue;
+      }
       const caseId = {gmv: "business-1", net_sales: "business-2"}[metric.id];
       if (!caseId) continue;
       const target = bundle.business_cases.find((record) => record.id === caseId);
@@ -163,10 +177,13 @@ function renderMetricContext(context) {
       links.append(button);
     }
     card.append(options, links);
-  } else {
+  } else if (!context.metric_limit) {
     card.append(node("p", context.rules.length
       ? "未匹配到预置指标，仍套用默认规则，由 5 次采样投票把关。"
       : "未匹配到预置指标，本题按问题要求不过滤测试账号，由 5 次采样投票把关。"));
+  }
+  if (context.suggestions?.length) {
+    card.append(node("p", "可能相关的口径：" + context.suggestions.map((item) => item.name).join("、"), "metadata"));
   }
   if (context.rules.length) {
     const rules = node("details");
@@ -188,34 +205,37 @@ function renderQuestion(record) {
   $("evidence").hidden = !record.evidence;
   $("evidence").open = $("sample-detail").open = false;
   $("evidence").querySelector("p").textContent = record.evidence || "";
-  renderMetricContext(record.metric_context);
+  renderMetricContext(record.metric_context, record);
 }
 
 function render(record) {
   renderQuestion(record);
   const context = record.metric_context;
-  const conflict = context?.status === "conflict" || Boolean(context?.out_of_range?.length);
+  const conflict = context?.status === "conflict" || Boolean(context?.out_of_range?.length || context?.metric_limit);
   $("audit").hidden = $("support").hidden = $("result-content").hidden = conflict;
-  $("conflict-note").hidden = !conflict;
+  $("conflict-note").hidden = !conflict || Boolean(context?.metric_limit);
   $("answer").classList.toggle("paused", conflict);
   $("conflict-note").textContent = context?.status === "conflict"
-    ? "已在生成 SQL 和查库前暂停（0 次采样）。可点上方按钮对照查看两种口径各自的回放案例。"
+    ? (record.online ? "已暂停查库，请在上方选择口径继续。"
+      : "已在生成 SQL 和查库前暂停（0 次采样）。可点上方按钮对照查看两种口径各自的回放案例。")
     : "已在生成 SQL 和查库前暂停（0 次采样），避免对没有数据的月份返回误导性的 0 或空表。";
   $("decision-box").hidden = false;
   const review = record.decision === "needs_review";
   $("decision-box").classList.toggle("review", review);
-  $("decision").textContent = context?.status === "conflict" ? "已暂停 · 待确认口径"
+  $("decision").textContent = context?.metric_limit ? "已暂停 · 指标过多"
+    : context?.status === "conflict" ? "已暂停 · 待确认口径"
     : conflict ? "已暂停 · 超出数据时间范围" : review ? "转人工复核" : "自动放行 · 直接返回";
   $("support").textContent = `${record.consistency.support}/${record.consistency.total} 票`;
   $("correct").hidden = typeof record.correct !== "boolean";
   $("correct").classList.toggle("wrong", record.correct === false);
   $("correct").textContent = record.correct ? "离线答案核对：正确" : "离线答案核对：错误";
   $("reasons").replaceChildren(...record.reasons.map((reason) => node("li", reason)));
+  renderReview(record);
   if (conflict) return;
   $("copy-sql").disabled = !record.sql;
   $("copy-sql").textContent = "复制 SQL";
   $("sql").textContent = record.sql || "未提交 SQL";
-  $("usage").textContent = `5 次采样合计：输入 ${locale.format(record.prompt_tokens)} token · 输出 ${locale.format(record.completion_tokens)} token · 并发耗时 ${record.elapsed_s.toFixed(2)} 秒`;
+  $("usage").textContent = `${record.samples.length} 次采样合计：输入 ${locale.format(record.prompt_tokens)} token · 输出 ${locale.format(record.completion_tokens)} token · 并发耗时 ${record.elapsed_s.toFixed(2)} 秒`;
   renderTable(record);
   renderSamples(record);
   renderTimeline(record);
@@ -241,17 +261,75 @@ function renderMetrics(metrics) {
   $("metrics-panel").hidden = false;
 }
 
-async function request(question, dbId, online, signal) {
-  const response = await fetch(`${api}/api/ask${online ? "?online=true" : ""}`, {
+function renderReview(record) {
+  const controls = $("review-actions");
+  controls.replaceChildren();
+  controls.hidden = !bundle.reviewer_enabled || !record.online || !record.review_id;
+  if (controls.hidden) return;
+  const tokenInput = node("input");
+  tokenInput.type = "password";
+  tokenInput.autocomplete = "off";
+  tokenInput.placeholder = "审核人令牌";
+  tokenInput.setAttribute("aria-label", "审核人令牌");
+  tokenInput.hidden = Boolean(reviewerToken);
+  const message = node("span", "", "metadata");
+  message.setAttribute("role", "status");
+  const actions = [["approve", "采纳", "已采纳"], ["reject", "驳回", "已驳回"]];
+  const buttons = actions.map(([action, label, confirmed]) => {
+    const button = node("button", label);
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      const supplied = tokenInput.value || reviewerToken;
+      if (!supplied) {
+        message.textContent = "请输入审核人令牌。";
+        tokenInput.focus();
+        return;
+      }
+      tokenInput.value = "";
+      buttons.forEach((item) => { item.disabled = true; });
+      try {
+        const response = await fetch(api + "/api/reviews/" + record.review_id + "/" + action, {
+          method: "POST", headers: {"X-Reviewer-Token": supplied},
+        });
+        if (response.ok || response.status === 409) {
+          reviewerToken = supplied;
+          tokenInput.hidden = true;
+          message.textContent = response.ok ? confirmed : "该复核项已处理。";
+        } else if (response.status === 403) {
+          reviewerToken = "";
+          tokenInput.hidden = false;
+          tokenInput.focus();
+          throw new Error("审核人令牌无效或服务端未启用审核。");
+        } else {
+          throw new Error("操作失败，请重试。");
+        }
+      } catch (error) {
+        message.textContent = error.message;
+        buttons.forEach((item) => { item.disabled = false; });
+      }
+    });
+    return button;
+  });
+  controls.append(tokenInput, ...buttons, message);
+}
+
+async function request(question, dbId, online, signal, metricId) {
+  if (online && !sessionId) {
+    const created = await fetch(api + "/api/sessions", {method: "POST", signal});
+    if (!created.ok) throw new Error("无法创建问数会话。");
+    sessionId = (await created.json()).session_id;
+  }
+  const endpoint = online ? "/api/sessions/" + sessionId + "/ask" : "/api/ask";
+  const response = await fetch(api + endpoint, {
     method: "POST", signal, headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({question, db_id: dbId}),
+    body: JSON.stringify({question, db_id: dbId, metric_id: metricId}),
   });
   if (!response.ok) {
     const body = await response.json();
     throw new Error(typeof body.detail === "string" ? body.detail : "请求失败。");
   }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-  const record = {timeline: [], samples: []};
+  const record = {timeline: [], samples: [], online};
   let buffer = "";
   let complete = false;
   try {
@@ -268,9 +346,9 @@ async function request(question, dbId, online, signal) {
         if (name === "metric_context") {
           record.metric_context = payload;
           if (online && !signal.aborted) {
-            renderQuestion({question, db_id: dbId, metric_context: payload});
+            renderQuestion({question, db_id: dbId, metric_context: payload, online, pending: true});
             $("decision-box").hidden = $("result-content").hidden = $("conflict-note").hidden = true;
-            status(payload.status === "conflict" || payload.out_of_range?.length ? "" : "正在并发运行 5 次采样…");
+            status(payload.metric_limit || payload.status === "conflict" || payload.out_of_range?.length ? "" : "正在并发运行 5 次采样…");
           }
         } else if (name === "step") {
           record.timeline.push(payload);
@@ -402,18 +480,14 @@ async function start() {
   else await showSection("business", linked);
 }
 
-$("ask-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const question = $("question-input").value.trim();
-  if (!question || $("ask").disabled) return;
+async function askOnline(question, dbId, metricId) {
   setMode(true);
   const controller = new AbortController();
   activeRequest = controller;
   $("ask").disabled = true;
-  const dbId = $("database").value;
   status(dbId === businessDb ? "正在处理问题…" : "正在并发运行 5 次采样…");
   try {
-    const record = await request(question, dbId, true, controller.signal);
+    const record = await request(question, dbId, true, controller.signal, metricId);
     if (!controller.signal.aborted) {
       render(record);
       status();
@@ -423,6 +497,12 @@ $("ask-form").addEventListener("submit", async (event) => {
   } finally {
     if (activeRequest === controller) updateAsk();
   }
+}
+
+$("ask-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const question = $("question-input").value.trim();
+  if (question && !$("ask").disabled) askOnline(question, $("database").value);
 });
 
 $("copy-sql").addEventListener("click", async () => {

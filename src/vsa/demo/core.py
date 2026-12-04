@@ -2,7 +2,7 @@
 
 import json
 from collections import defaultdict
-from math import isfinite
+from math import ceil, isfinite
 from pathlib import Path
 from time import monotonic
 
@@ -93,6 +93,8 @@ def sample_record(record, number):
 
 def vote(samples, results):
     selected, support = _vote(results)
+    selected_number = samples[selected]["sample"]
+    by_number = {sample["sample"]: sample for sample in samples}
     groups = {}
     members = defaultdict(list)
     for sample, rows in zip(samples, results):
@@ -105,10 +107,10 @@ def vote(samples, results):
     for sample in samples:
         sample["support"] = len(members.get(sample["group_id"], ()))
     return {
-        "selected_sample": selected + 1,
+        "selected_sample": selected_number,
         "groups": [
             {"id": group, "samples": numbers, "support": len(numbers),
-             "winner": selected + 1 in numbers, "empty": samples[numbers[0] - 1]["empty"]}
+             "winner": selected_number in numbers, "empty": by_number[numbers[0]]["empty"]}
             for group, numbers in members.items()
         ],
         "consistency": {"support": support, "valid": sum(rows is not None for rows in results),
@@ -116,17 +118,28 @@ def vote(samples, results):
     }
 
 
-def decision(consistency, rule_reason, guard_hits):
+def required_support(total):
+    return ceil(THRESHOLD * total)
+
+
+def decision(consistency, rule_reason, guard_hits, *, stable_reasons=False):
     support, valid, total = (consistency[key] for key in ("support", "valid", "total"))
+    required = required_support(total)
     reasons = [RULE_REASONS[rule_reason]] if rule_reason else []
-    if support / total < THRESHOLD:
-        reasons.append(f"{total} 次采样中，胜出组有 {support} 次结果一致")
-        if valid / total < THRESHOLD:
-            reasons.append(f"有效样本不足（{valid}/{total}）")
+    if support < required:
+        if stable_reasons:
+            reasons.append(f"胜出组支持票未达到放行所需的 {required} 票")
+        else:
+            reasons.append(f"{total} 次采样中，胜出组有 {support} 次结果一致")
+            if valid < required:
+                reasons.append(f"有效样本不足（{valid}/{total}）")
     outcome = "needs_review" if reasons else "answer"
     if not reasons:
-        reasons.append(f"{support}/{total} 次采样得出同一执行结果，达到 0.80 阈值")
-    if guard_hits and rule_reason != "guard_hit":
+        if stable_reasons:
+            reasons.append(f"胜出组支持票达到放行所需的 {required} 票")
+        else:
+            reasons.append(f"{support}/{total} 次采样得出同一执行结果，达到 0.80 阈值")
+    if not stable_reasons and guard_hits and rule_reason != "guard_hit":
         reasons.append(f"采样过程中记录了 {guard_hits} 次 JOIN 扇出提醒")
     return {"decision": outcome, "reasons": reasons}
 

@@ -3,9 +3,14 @@
 import json
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import InitVar, dataclass, field, replace
 from datetime import date
 from importlib.resources import files
+
+
+from ..retrieval import Document, Retriever
+
+MAX_METRICS = 4
 
 
 @dataclass
@@ -20,10 +25,20 @@ class MetricContext:
     coverage: dict | None = None
     out_of_range: list[str] = field(default_factory=list)
 
+    # Keep the recorded context format stable. Live responses add suggestions explicitly.
+    suggestions: InitVar[list[dict] | None] = None
+
+    def __post_init__(self, suggestions):
+        self.suggestions = suggestions or []
+
+    @property
+    def over_limit(self):
+        return len(self.matched) > MAX_METRICS
+
     @property
     def blocked(self):
         """The question must be confirmed before any model call."""
-        return self.status == "conflict" or bool(self.out_of_range)
+        return self.over_limit or self.status == "conflict" or bool(self.out_of_range)
 
 
 class GlossaryError(ValueError):
@@ -203,7 +218,32 @@ def clauses(text):
     return spans
 
 
-def match_glossary(db_id, question):
+def suggest_metrics(config, question):
+    index = Retriever()
+    index.add(Document(metric["id"], config["db_id"], "metric",
+                       " ".join([metric["name"], *metric["aliases"], metric["definition"]]),
+                       {"name": metric["name"]}) for metric in config["metrics"])
+    return [{"id": hit.doc.doc_id, "name": hit.doc.meta["name"], "score": hit.score}
+            for hit in index.search(question, kinds={"metric"}, k=3, mode="bm25")]
+
+
+def metric_evidence(header, rules, selected):
+    evidence = [header] if selected or rules else []
+    evidence.extend(rules)
+    for metric in selected:
+        evidence.append(f"[{metric['category']}] {metric['name']}（命中词：{metric['term']}）"
+                        f"\n定义：{metric['definition']}\nSQL 约束：{metric['sql_hint']}")
+    return "\n".join(evidence)
+
+
+def with_selected_metrics(context, db_id, selected):
+    config = load_glossary(db_id)
+    header = f"业务口径（{config['source']}，版本 {context.version}）"
+    return replace(context, status="matched", matched=selected, candidates=[], conflicts=[],
+                   evidence=metric_evidence(header, context.rules, selected), suggestions=[])
+
+
+def match_glossary(db_id, question, *, confirmations=None, rule_conditions=None):
     config = load_glossary(db_id)
     if config is None:
         return None
@@ -256,21 +296,24 @@ def match_glossary(db_id, question):
         if len(applicable) == 1:
             metric_id = applicable.pop()
             matched.setdefault(metric_id, snapshot(metric_id, term))
+        elif confirmations and confirmations.get(term) in value:
+            metric_id = confirmations[term]
+            matched.setdefault(metric_id, snapshot(metric_id, term))
         else:
             if term not in conflicts:
                 conflicts.append(term)
             for metric_id in value:
                 candidates.setdefault(metric_id, snapshot(metric_id, term))
 
+    rule_text = normalize(rule_conditions) if rule_conditions is not None else text
     rules = [rule["definition"] for rule in config["global_rules"]
-             if not any(normalize(word) in text for word in rule["unless"])]
+             if not any(normalize(word) in rule_text for word in rule["unless"])]
     status = "conflict" if conflicts else "matched" if matched else "none"
-    evidence = [f"业务口径（{config['source']}，版本 {config['version']}）"] if matched or rules else []
-    evidence.extend(rules)
     selected = list(matched.values())
-    for metric in selected[:4]:
-        evidence.append(f"[{metric['category']}] {metric['name']}（命中词：{metric['term']}）"
-                        f"\n定义：{metric['definition']}\nSQL 约束：{metric['sql_hint']}")
+    header = f"业务口径（{config['source']}，版本 {config['version']}）"
+    evidence = metric_evidence(header, rules, selected)
     coverage = config.get("coverage")
+    suggestions = suggest_metrics(config, question) if status == "none" else []
     return MetricContext(status, config["version"], selected, list(candidates.values()),
-                         rules, "\n".join(evidence), conflicts, coverage, outside(coverage, text))
+                         rules, evidence, conflicts, coverage, outside(coverage, text),
+                         suggestions=suggestions)

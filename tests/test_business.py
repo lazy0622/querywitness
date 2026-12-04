@@ -206,7 +206,9 @@ def test_glossary_three_states():
         context = match_glossary(DB, "统计" + word + "的支付ＧＭＶ")
         assert context.status == "matched" and not context.rules and "is_internal_test" not in context.evidence
     context = match_glossary(DB, "商品销量、客单价、支付GMV、净销售额、成功退款额和支付订单数")
-    assert len(context.matched) == 6 and context.evidence.count("SQL 约束") == 4
+    assert len(context.matched) == 6 and context.evidence.count("SQL 约束") == 6
+    assert context.over_limit and context.blocked
+    assert all(metric["sql_hint"] in context.evidence for metric in context.matched)
 
 
 def test_conflict_and_configuration_error_do_not_connect(business_db, tmp_path, monkeypatch, business_scripts):

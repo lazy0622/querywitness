@@ -60,6 +60,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .metric-options article { border: 1px solid var(--line); border-radius: 7px; padding: 8px; background: var(--surface); }
 .metric-options p { margin-top: 4px; }
 .metric-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#review-actions { align-items: center; }
 .metric-links button { padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 details { color: var(--muted); font-size: 12px; }
 details p { margin-top: 5px; overflow-wrap: anywhere; }
